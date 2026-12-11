@@ -157,7 +157,7 @@ struct ContentView: View {
                                 startPoint: .top, endPoint: .bottom
                             ))
                         if viewModel.frameSourceStatus.isConnected && !viewModel.glassesCameraOn {
-                            Text("Camera off · double-press to look")
+                            Text("Camera off · tap the eye or double-press to look")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         } else if viewModel.frameSourceStatus.isConnected {
@@ -226,7 +226,7 @@ struct ContentView: View {
                 stateIcon
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(stateColor)
-                Text(viewModel.state.rawValue)
+                Text(viewModel.state.label)
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .foregroundStyle(.white)
                     .lineLimit(1)
@@ -395,59 +395,127 @@ struct ContentView: View {
     // MARK: - Bottom Controls
 
     private var bottomControls: some View {
-        HStack(spacing: 0) {
-            Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
-
-            // Mic button (prominent center)
-            Button {
-                triggerHaptic(viewModel.state == .speaking ? .rigid : .medium)
-                if viewModel.state == .speaking {
-                    viewModel.interruptSpeaking()
-                } else if viewModel.isConnected {
-                    viewModel.toggleListening()
-                } else {
-                    Task { await viewModel.connect() }
+        VStack(spacing: 6) {
+            HStack(spacing: 0) {
+                // Left: always listening <-> voice note
+                sideButton(
+                    icon: viewModel.manualMode ? "hand.tap.fill" : "ear.fill",
+                    label: viewModel.manualMode ? "Voice note" : "Always",
+                    active: viewModel.manualMode
+                ) {
+                    triggerHaptic(.light)
+                    viewModel.toggleVoiceNoteMode()
                 }
-            } label: {
-                ZStack {
-                    // Outer pulse ring for listening state
-                    if viewModel.state == .listening {
-                        Circle()
-                            .stroke(Color.red.opacity(0.3), lineWidth: 3)
-                            .frame(width: 82, height: 82)
-                            .scaleEffect(viewModel.state == .listening ? 1.15 : 1.0)
-                            .opacity(viewModel.state == .listening ? 0 : 1)
-                            .animation(
-                                .easeOut(duration: 1.2).repeatForever(autoreverses: false),
-                                value: viewModel.state
-                            )
-                    }
+                .frame(maxWidth: .infinity)
 
-                    // Main button
-                    Circle()
-                        .fill(micButtonGradient)
-                        .frame(width: 72, height: 72)
-                        .shadow(color: micButtonColor.opacity(0.4), radius: 12, y: 4)
+                micButton
+                    .frame(maxWidth: .infinity)
 
-                    if viewModel.isProcessing {
-                        ProgressView()
-                            .tint(.white)
-                            .scaleEffect(1.1)
-                    } else {
-                        Image(systemName: micButtonIcon)
-                            .font(.system(size: 26, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .contentTransition(.symbolEffect(.replace))
-                    }
+                // Right: vision on/off (glasses camera stays on, every request sends a picture)
+                sideButton(
+                    icon: viewModel.visionOn ? "eye.fill" : "eye.slash",
+                    label: viewModel.visionOn ? "Vision" : "No vision",
+                    active: viewModel.visionOn
+                ) {
+                    triggerHaptic(.light)
+                    viewModel.visionOn.toggle()
                 }
+                .frame(maxWidth: .infinity)
             }
-            .frame(maxWidth: .infinity)
 
-            Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
+            Text(micHint)
+                .font(.caption2)
+                .foregroundStyle(.white.opacity(0.7))
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
         }
         .padding(.horizontal, 24)
-        .padding(.vertical, 12)
-        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+    }
+
+    private var micButton: some View {
+        Button {
+            triggerHaptic(viewModel.state == .speaking ? .rigid : .medium)
+            if viewModel.state == .speaking {
+                viewModel.interruptSpeaking()
+            } else if viewModel.isConnected {
+                viewModel.micButtonTapped()
+            } else {
+                Task { await viewModel.connect() }
+            }
+        } label: {
+            ZStack {
+                // Outer pulse ring for listening state
+                if viewModel.state == .listening {
+                    Circle()
+                        .stroke(Color.red.opacity(0.3), lineWidth: 3)
+                        .frame(width: 82, height: 82)
+                        .scaleEffect(viewModel.state == .listening ? 1.15 : 1.0)
+                        .opacity(viewModel.state == .listening ? 0 : 1)
+                        .animation(
+                            .easeOut(duration: 1.2).repeatForever(autoreverses: false),
+                            value: viewModel.state
+                        )
+                }
+
+                // Main button
+                Circle()
+                    .fill(micButtonGradient)
+                    .frame(width: 72, height: 72)
+                    .shadow(color: micButtonColor.opacity(0.4), radius: 12, y: 4)
+
+                if viewModel.isProcessing {
+                    ProgressView()
+                        .tint(.white)
+                        .scaleEffect(1.1)
+                } else {
+                    Image(systemName: micButtonIcon)
+                        .font(.system(size: 26, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .contentTransition(.symbolEffect(.replace))
+                }
+            }
+        }
+    }
+
+    private func sideButton(icon: String, label: LocalizedStringKey, active: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                Image(systemName: icon)
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(active ? Color.anthropicOrange : .white)
+                    .frame(width: 48, height: 48)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .overlay(Circle().strokeBorder(active ? Color.anthropicOrange.opacity(0.8) : .clear, lineWidth: 1.5))
+                    .contentTransition(.symbolEffect(.replace))
+                Text(label)
+                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+        }
+        .disabled(!viewModel.isConnected)
+        .opacity(viewModel.isConnected ? 1 : 0.5)
+    }
+
+    /// One line under the controls saying what the mic button does right now.
+    private var micHint: LocalizedStringKey {
+        switch viewModel.state {
+        case .disconnected: return "Tap to connect"
+        case .speaking: return "Tap to interrupt"
+        case .thinking: return "Thinking…"
+        default: break
+        }
+        if viewModel.manualMode {
+            return viewModel.state == .listening
+                ? "Talk, then tap again to send"
+                : "Tap to talk (or press the glasses button)"
+        }
+        if viewModel.micMuted {
+            return "Mic off · tap to turn it on"
+        }
+        return "Always listening · tap to turn the mic off"
     }
 
     // MARK: - Helpers
@@ -472,6 +540,7 @@ struct ContentView: View {
         case .listening: Image(systemName: "waveform")
         case .thinking: Image(systemName: "brain")
         case .speaking: Image(systemName: "speaker.wave.2.fill")
+        case .paused: Image(systemName: "mic.slash.fill")
         }
     }
 
@@ -483,6 +552,7 @@ struct ContentView: View {
         case .listening: return .anthropicOrange
         case .thinking: return .yellow
         case .speaking: return .blue
+        case .paused: return .white.opacity(0.7)
         }
     }
 
@@ -491,6 +561,7 @@ struct ContentView: View {
         case .listening: return .red
         case .thinking: return .anthropicOrange
         case .speaking: return .blue
+        case .paused: return viewModel.manualMode ? .anthropicOrange : .gray
         default: return viewModel.isConnected ? .anthropicOrange : .gray
         }
     }
@@ -510,6 +581,7 @@ struct ContentView: View {
         case .thinking: return "ellipsis"
         case .speaking: return "stop.fill"
         case .disconnected: return "wifi.slash"
+        case .paused: return viewModel.manualMode ? "mic" : "mic.slash.fill"
         default: return "mic"
         }
     }

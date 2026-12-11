@@ -229,7 +229,7 @@ enum CameraError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .noCameraAvailable:
-            return "No camera available on this device"
+            return String(localized: "No camera available on this device")
         }
     }
 }

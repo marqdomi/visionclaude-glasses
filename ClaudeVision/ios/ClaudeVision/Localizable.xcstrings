@@ -1,0 +1,1474 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "\"Device unavailable\" or \"session keeps stopping\": turn the glasses off and on with the power switch, then reselect Meta Ray-Ban": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Device unavailable» o «la sesión se sigue deteniendo»: apaga y enciende los lentes con el interruptor y vuelve a seleccionar Meta Ray-Ban"
+          }
+        }
+      }
+    },
+    "%.1fs": {
+      "shouldTranslate": false
+    },
+    "%lld%%": {
+      "shouldTranslate": false
+    },
+    "+%lld": {
+      "shouldTranslate": false
+    },
+    "18790": {
+      "shouldTranslate": false
+    },
+    "A real photo from the glasses, sharper; takes a bit longer": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto real de los lentes, más nítida; tarda un poco más"
+          }
+        }
+      }
+    },
+    "Access Token": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token de acceso"
+          }
+        }
+      }
+    },
+    "Active: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activo: %@"
+          }
+        }
+      }
+    },
+    "Add address and token": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agrega la dirección y el token"
+          }
+        }
+      }
+    },
+    "Add Custom Mode": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregar modo personalizado"
+          }
+        }
+      }
+    },
+    "Address": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirección"
+          }
+        }
+      }
+    },
+    "Always": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siempre"
+          }
+        }
+      }
+    },
+    "Always listening · tap to turn the mic off": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escuchando siempre · toca para apagar el micrófono"
+          }
+        }
+      }
+    },
+    "API Key": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clave de API"
+          }
+        }
+      }
+    },
+    "App won't open after a week: free Apple IDs re-sign every 7 days — re-run ./setup.sh with the iPhone plugged in": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La app no abre después de una semana: con un Apple ID gratuito hay que volver a firmarla cada 7 días; vuelve a ejecutar ./setup.sh con el iPhone conectado"
+          }
+        }
+      }
+    },
+    "Approve VisionClaude in the Meta AI app (Settings → Connect Glasses via Meta AI).": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprueba VisionClaude en la app Meta AI (Configuración → Conectar lentes con Meta AI)."
+          }
+        }
+      }
+    },
+    "Audio input not ready — try again": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La entrada de audio no está lista; inténtalo de nuevo"
+          }
+        }
+      }
+    },
+    "away": {
+      "comment": "Connection route: the away host (e.g. Tailscale)",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fuera"
+          }
+        }
+      }
+    },
+    "Away Host": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host fuera de casa"
+          }
+        }
+      }
+    },
+    "Back in VisionClaude, set Camera Source to Meta Ray-Ban": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De vuelta en VisionClaude, elige Meta Ray-Ban como fuente de cámara"
+          }
+        }
+      }
+    },
+    "Camera off · tap the eye or double-press to look": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cámara apagada · toca el ojo o presiona dos veces para ver"
+          }
+        }
+      }
+    },
+    "Camera permission denied. Grant it in the Meta AI app.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se negó el permiso de la cámara. Otórgalo en la app Meta AI."
+          }
+        }
+      }
+    },
+    "Camera Source": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuente de cámara"
+          }
+        }
+      }
+    },
+    "Can't reach it": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No responde"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        }
+      }
+    },
+    "Channel Token": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token del canal"
+          }
+        }
+      }
+    },
+    "Claude": {
+      "shouldTranslate": false
+    },
+    "Color": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color"
+          }
+        }
+      }
+    },
+    "Connect": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar"
+          }
+        }
+      }
+    },
+    "Connect Glasses via Meta AI": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar lentes con Meta AI"
+          }
+        }
+      }
+    },
+    "Connected": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectado"
+          }
+        }
+      }
+    },
+    "Connecting...": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectando..."
+          }
+        }
+      }
+    },
+    "Copied!": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Copiado!"
+          }
+        }
+      }
+    },
+    "Couldn't create the glasses camera. Try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo iniciar la cámara de los lentes. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "Custom": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalizado"
+          }
+        }
+      }
+    },
+    "DAT Developer Docs": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documentación de DAT para desarrolladores"
+          }
+        }
+      }
+    },
+    "Developer Mode Configuration": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configuración del Modo de desarrollador"
+          }
+        }
+      }
+    },
+    "Disconnected": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconectado"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
+          }
+        }
+      }
+    },
+    "Download Meta AI App": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargar la app Meta AI"
+          }
+        }
+      }
+    },
+    "e.g. Chef, Gardener, Tutor": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "p. ej. Chef, Jardinero, Tutor"
+          }
+        }
+      }
+    },
+    "ElevenLabs API key": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clave de API de ElevenLabs"
+          }
+        }
+      }
+    },
+    "ElevenLabs TTS": {
+      "shouldTranslate": false
+    },
+    "Enter your Mac's IP address in Settings → Host (it's shown on the dashboard at http://localhost:18790 on your Mac).": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe la IP de tu Mac en Configuración → Host (aparece en el dashboard, en http://localhost:18790 en tu Mac)."
+          }
+        }
+      }
+    },
+    "Error: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error: %@"
+          }
+        }
+      }
+    },
+    "Failed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falló"
+          }
+        }
+      }
+    },
+    "Filming mode": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo grabación"
+          }
+        }
+      }
+    },
+    "Follow the in-app pairing flow to connect your glasses via Bluetooth": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue los pasos de vinculación en la app para conectar tus lentes por Bluetooth"
+          }
+        }
+      }
+    },
+    "Frame Interval": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo de cuadros"
+          }
+        }
+      }
+    },
+    "Gateway Connection": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conexión al gateway"
+          }
+        }
+      }
+    },
+    "Gateway is reachable": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El gateway responde"
+          }
+        }
+      }
+    },
+    "Glasses firmware update required — update them in the Meta AI app.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los lentes necesitan una actualización de firmware; actualízalos en la app Meta AI."
+          }
+        }
+      }
+    },
+    "Glasses need update: open Meta AI and install the firmware update (Meta's SDK needs glasses firmware V130+)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los lentes necesitan actualización: abre Meta AI e instala la actualización de firmware (el SDK de Meta requiere firmware V130 o posterior)"
+          }
+        }
+      }
+    },
+    "Glasses paired and connected via Meta AI app": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lentes vinculados y conectados con la app Meta AI"
+          }
+        }
+      }
+    },
+    "Glasses session keeps stopping. Turn the glasses off and on with the power switch, check Developer Mode in Meta AI, then reselect Meta Ray-Ban.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sesión de los lentes se sigue deteniendo. Apaga y enciende los lentes con el interruptor, revisa el Modo de desarrollador en Meta AI y vuelve a seleccionar Meta Ray-Ban."
+          }
+        }
+      }
+    },
+    "High-quality photos": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos en alta calidad"
+          }
+        }
+      }
+    },
+    "home": {
+      "comment": "Connection route: the home host (local network)",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "casa"
+          }
+        }
+      }
+    },
+    "Home Assistant": {
+      "shouldTranslate": false
+    },
+    "Host": {
+      "shouldTranslate": false
+    },
+    "Icon": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ícono"
+          }
+        }
+      }
+    },
+    "In the Meta AI app, go to:\nSettings → App Info, then tap the app version number 5 times": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la app Meta AI, ve a:\nConfiguración → Información de la app y toca 5 veces el número de versión"
+          }
+        }
+      }
+    },
+    "Invalid response from server": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respuesta no válida del servidor"
+          }
+        }
+      }
+    },
+    "iPhone": {
+      "shouldTranslate": false
+    },
+    "iPhone / ElevenLabs": {
+      "shouldTranslate": false
+    },
+    "JPEG Quality": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calidad JPEG"
+          }
+        }
+      }
+    },
+    "Listen": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escuchar"
+          }
+        }
+      }
+    },
+    "Listening": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escuchando"
+          }
+        }
+      }
+    },
+    "long-lived token": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "token de larga duración"
+          }
+        }
+      }
+    },
+    "Mac IP, e.g. 192.168.1.20": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IP de la Mac, p. ej. 192.168.1.20"
+          }
+        }
+      }
+    },
+    "Make sure glasses are fully updated (Meta AI app will prompt if needed)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asegúrate de que los lentes estén actualizados (la app Meta AI te avisará si hace falta)"
+          }
+        }
+      }
+    },
+    "Message...": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensaje..."
+          }
+        }
+      }
+    },
+    "Meta AI app installed on this iPhone": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Meta AI instalada en este iPhone"
+          }
+        }
+      }
+    },
+    "Meta Ray-Ban Glasses": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lentes Meta Ray-Ban"
+          }
+        }
+      }
+    },
+    "Meta Ray-Ban Setup": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configuración de Meta Ray-Ban"
+          }
+        }
+      }
+    },
+    "Meta Ray-Ban Smart Glasses or Ray-Ban Display glasses": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lentes inteligentes Meta Ray-Ban o lentes Ray-Ban Display"
+          }
+        }
+      }
+    },
+    "Meta SDK on GitHub": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SDK de Meta en GitHub"
+          }
+        }
+      }
+    },
+    "Meta SDK update required for these glasses.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estos lentes requieren una actualización del SDK de Meta."
+          }
+        }
+      }
+    },
+    "Mic off": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Micrófono apagado"
+          }
+        }
+      }
+    },
+    "Mic off · tap to turn it on": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Micrófono apagado · toca para encenderlo"
+          }
+        }
+      }
+    },
+    "Mic: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Micrófono: %@"
+          }
+        }
+      }
+    },
+    "Mode Name": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre del modo"
+          }
+        }
+      }
+    },
+    "New Custom Mode": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo modo personalizado"
+          }
+        }
+      }
+    },
+    "No camera available on this device": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay cámara disponible en este dispositivo"
+          }
+        }
+      }
+    },
+    "No Device": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin dispositivo"
+          }
+        }
+      }
+    },
+    "No device found: glasses powered on, arms unfolded, connected to this iPhone in Meta AI": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No encuentra los lentes: deben estar encendidos, con las patillas abiertas y conectados a este iPhone en Meta AI"
+          }
+        }
+      }
+    },
+    "No system prompt": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin instrucciones del sistema"
+          }
+        }
+      }
+    },
+    "No vision": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin visión"
+          }
+        }
+      }
+    },
+    "Not Connected": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin conectar"
+          }
+        }
+      }
+    },
+    "Not Registered": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin registrar"
+          }
+        }
+      }
+    },
+    "Once connected, the camera feed from your glasses will appear in VisionClaude": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya conectados, el video de la cámara de tus lentes aparecerá en VisionClaude"
+          }
+        }
+      }
+    },
+    "Open the Meta AI app on your iPhone": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre la app Meta AI en tu iPhone"
+          }
+        }
+      }
+    },
+    "Optional: your-mac.tailnet.ts.net": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcional: tu-mac.tailnet.ts.net"
+          }
+        }
+      }
+    },
+    "Paired": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vinculados"
+          }
+        }
+      }
+    },
+    "paste token": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pega el token"
+          }
+        }
+      }
+    },
+    "Pause Threshold": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa antes de enviar"
+          }
+        }
+      }
+    },
+    "Port": {
+      "shouldTranslate": false
+    },
+    "Prerequisites": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requisitos"
+          }
+        }
+      }
+    },
+    "Preview": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa"
+          }
+        }
+      }
+    },
+    "Quick Actions (comma-separated)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acciones rápidas (separadas por comas)"
+          }
+        }
+      }
+    },
+    "Ray-Ban Setup": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurar Ray-Ban"
+          }
+        }
+      }
+    },
+    "Ready": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
+          }
+        }
+      }
+    },
+    "Receiving stream...": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recibiendo video..."
+          }
+        }
+      }
+    },
+    "Registered": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrado"
+          }
+        }
+      }
+    },
+    "Registration": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registro"
+          }
+        }
+      }
+    },
+    "Registration failed: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falló el registro: %@"
+          }
+        }
+      }
+    },
+    "Registration fails: check Developer Mode is still ON in Meta AI (updates can turn it off). Meta AI keeps one Developer Mode app at a time": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falla el registro: revisa que el Modo de desarrollador siga activado en Meta AI (las actualizaciones pueden desactivarlo). Meta AI solo admite una app en Modo de desarrollador a la vez"
+          }
+        }
+      }
+    },
+    "Restart your glasses with the power switch: off, wait 5 seconds, on": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinicia tus lentes con el interruptor: apágalos, espera 5 segundos y enciéndelos"
+          }
+        }
+      }
+    },
+    "Return to VisionClaude": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regresa a VisionClaude"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar"
+          }
+        }
+      }
+    },
+    "Say “Oye Claude”. For a more natural voice, download an enhanced Spanish voice in Settings → Accessibility → Spoken Content → Voices → Spanish.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di «Oye Claude». Para una voz más natural, descarga una voz mejorada en español en Configuración → Accesibilidad → Contenido hablado (o Contenido leído) → Voces → Español."
+          }
+        }
+      }
+    },
+    "Server error (%lld): %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error del servidor (%lld): %@"
+          }
+        }
+      }
+    },
+    "server.tailnet.ts.net:8123": {
+      "shouldTranslate": false
+    },
+    "Settings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configuración"
+          }
+        }
+      }
+    },
+    "Setup Instructions": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instrucciones de configuración"
+          }
+        }
+      }
+    },
+    "Sign in with your Meta account": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia sesión con tu cuenta de Meta"
+          }
+        }
+      }
+    },
+    "Source": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuente"
+          }
+        }
+      }
+    },
+    "Speaking": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hablando"
+          }
+        }
+      }
+    },
+    "Speech Language": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idioma de voz"
+          }
+        }
+      }
+    },
+    "Status": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado"
+          }
+        }
+      }
+    },
+    "Step 1: Pair Your Glasses": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paso 1: Vincula tus lentes"
+          }
+        }
+      }
+    },
+    "Step 2: Enable Developer Mode": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paso 2: Activa el Modo de desarrollador"
+          }
+        }
+      }
+    },
+    "Step 3: Connect in VisionClaude": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paso 3: Conecta en VisionClaude"
+          }
+        }
+      }
+    },
+    "Stream: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video: %@"
+          }
+        }
+      }
+    },
+    "System Prompt": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instrucciones del sistema"
+          }
+        }
+      }
+    },
+    "Talk, then tap again to send": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habla y toca otra vez para enviar"
+          }
+        }
+      }
+    },
+    "Tap \"Connect Glasses via Meta AI\" and approve VisionClaude in the Meta AI app": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca «Conectar lentes con Meta AI» y aprueba VisionClaude en la app Meta AI"
+          }
+        }
+      }
+    },
+    "Tap Connect to establish a session": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca Conectar para iniciar una sesión"
+          }
+        }
+      }
+    },
+    "Tap to connect": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca para conectar"
+          }
+        }
+      }
+    },
+    "Tap to interrupt": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca para interrumpir"
+          }
+        }
+      }
+    },
+    "Tap to talk (or press the glasses button)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca para hablar (o presiona el botón de los lentes)"
+          }
+        }
+      }
+    },
+    "Test Connection": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probar conexión"
+          }
+        }
+      }
+    },
+    "Test Home Assistant": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probar Home Assistant"
+          }
+        }
+      }
+    },
+    "The first time, Meta AI asks for camera permission — tap Allow. Wear the glasses with the arms unfolded": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La primera vez, Meta AI pide permiso para usar la cámara: toca Permitir. Ponte los lentes con las patillas abiertas"
+          }
+        }
+      }
+    },
+    "Thinking": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pensando"
+          }
+        }
+      }
+    },
+    "Thinking…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pensando…"
+          }
+        }
+      }
+    },
+    "Token rejected": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token rechazado"
+          }
+        }
+      }
+    },
+    "Troubleshooting": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solución de problemas"
+          }
+        }
+      }
+    },
+    "Try Home Assistant first": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probar primero con Home Assistant"
+          }
+        }
+      }
+    },
+    "TTS Provider": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proveedor de voz"
+          }
+        }
+      }
+    },
+    "Turn Developer Mode ON for your glasses (it can switch off after Meta AI or firmware updates)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa el Modo de desarrollador para tus lentes (se puede desactivar después de actualizar Meta AI o el firmware)"
+          }
+        }
+      }
+    },
+    "Untitled Mode": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo sin nombre"
+          }
+        }
+      }
+    },
+    "Upload failed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falló la subida"
+          }
+        }
+      }
+    },
+    "Vision": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visión"
+          }
+        }
+      }
+    },
+    "Vision Modes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modos de visión"
+          }
+        }
+      }
+    },
+    "Voice": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz"
+          }
+        }
+      }
+    },
+    "Voice & Speech": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz y habla"
+          }
+        }
+      }
+    },
+    "Voice note": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nota de voz"
+          }
+        }
+      }
+    },
+    "Voice note (tap to talk)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nota de voz (solo al tocar)"
+          }
+        }
+      }
+    },
+    "Waiting for wake word": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando la palabra de activación"
+          }
+        }
+      }
+    },
+    "Wake Word": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palabra de activación"
+          }
+        }
+      }
+    },
+    "Wake word or button": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palabra de activación o botón"
+          }
+        }
+      }
+    },
+    "What is this?, Check condition, Read label": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué es esto?, Revisa el estado, Lee la etiqueta"
+          }
+        }
+      }
+    },
+    "You": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tú"
+          }
+        }
+      }
+    },
+    "Your glasses need a Meta software update. Opening Meta AI…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus lentes necesitan una actualización de software de Meta. Abriendo Meta AI…"
+          }
+        }
+      }
+    },
+    "“%@” is this iPhone, not your Mac. Enter your Mac's IP address in Settings → Host (shown on the dashboard).": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” es este iPhone, no tu Mac. Escribe la IP de tu Mac en Configuración → Host (aparece en el dashboard)."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -24,12 +24,20 @@ struct HomeAssistantClient {
             .filter { !$0.isEmpty }
         guard let first = words.first else { return false }
         let questionStarts: Set<String> = ["what", "what's", "whats", "when", "when's", "where", "where's", "who",
-            "who's", "why", "how", "how's", "is", "are", "do", "does", "did", "will", "can", "should", "which", "am"]
-        let isQuestion = questionStarts.contains(first) || text.trimmingCharacters(in: .whitespaces).hasSuffix("?")
+            "who's", "why", "how", "how's", "is", "are", "do", "does", "did", "will", "can", "should", "which", "am",
+            // Spanish
+            "qué", "que", "cuándo", "cuando", "dónde", "donde", "quién", "quien", "por", "cómo", "como",
+            "cuál", "cual", "cuánto", "cuanto", "cuántos", "cuantos", "tengo", "hay", "puedo", "debo", "a"]
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        let isQuestion = questionStarts.contains(first) || trimmed.hasSuffix("?") || trimmed.hasPrefix("¿")
         guard isQuestion else { return false }
         let personal: Set<String> = ["my", "i", "i'm", "me", "game", "practice", "schedule", "calendar", "shift",
             "work", "working", "class", "school", "meeting", "event", "appointment", "tomorrow", "tonight",
-            "week", "weekend", "email", "text", "texts", "reminder", "reminders", "plex", "movie", "show"]
+            "week", "weekend", "email", "text", "texts", "reminder", "reminders", "plex", "movie", "show",
+            // Spanish
+            "mi", "mis", "yo", "tengo", "partido", "práctica", "horario", "calendario", "turno", "trabajo",
+            "trabajar", "clase", "escuela", "junta", "reunión", "evento", "cita", "mañana", "noche", "semana",
+            "correo", "correos", "mensaje", "mensajes", "recordatorio", "recordatorios", "película", "serie"]
         return !Set(words).isDisjoint(with: personal)
     }
 
@@ -39,10 +47,18 @@ struct HomeAssistantClient {
         let words = text.lowercased()
             .components(separatedBy: CharacterSet.letters.union(CharacterSet(charactersIn: "'")).inverted)
             .filter { !$0.isEmpty }
-        let strong: Set<String> = ["this", "these", "those", "look", "looking", "see", "seeing", "remember"]
+        let strong: Set<String> = ["this", "these", "those", "look", "looking", "see", "seeing", "remember",
+            // Spanish: "¿qué es esto?", "mira", "¿qué ves?", "¿qué estoy viendo?", "las luces de aquí"
+            "esto", "estos", "estas", "mira", "mirando", "ves", "veo", "viendo", "recuerda", "acuérdate",
+            "aquí", "acá", "ahí", "ver", "míralo", "mírala", "míralos", "fíjate", "checa", "observa", "enfrente"]
         if !Set(words).isDisjoint(with: strong) { return true }
-        let things: Set<String> = ["lamp", "light", "lights", "thing", "one", "device", "speaker", "tv", "switch", "plug", "room"]
-        for (i, w) in words.enumerated() where w == "that" && i + 1 < words.count && things.contains(words[i + 1]) {
+        let things: Set<String> = ["lamp", "light", "lights", "thing", "one", "device", "speaker", "tv", "switch", "plug", "room",
+            // Spanish
+            "lámpara", "lampara", "luz", "luces", "foco", "focos", "cosa", "aparato", "bocina", "tele",
+            "televisión", "contacto", "enchufe", "apagador", "cuarto"]
+        // "that lamp", and in Spanish "esa lámpara", "este foco", "ese aparato".
+        let thatWords: Set<String> = ["that", "ese", "esa", "este", "esta"]
+        for (i, w) in words.enumerated() where thatWords.contains(w) && i + 1 < words.count && things.contains(words[i + 1]) {
             return true
         }
         return words.contains("here") && words.contains("in")
@@ -52,13 +68,18 @@ struct HomeAssistantClient {
         let words = Set(text.lowercased()
             .components(separatedBy: CharacterSet.letters.inverted)
             .filter { !$0.isEmpty })
-        let pointing: Set<String> = ["this", "that", "these", "those", "here", "it", "them", "there", "remember"]
+        let pointing: Set<String> = ["this", "that", "these", "those", "here", "it", "them", "there", "remember",
+            // Spanish
+            "esto", "eso", "este", "esta", "ese", "esa", "estos", "estas", "esos", "esas", "aquí", "acá", "ahí",
+            "allí", "recuerda"]
         return !words.isDisjoint(with: pointing)
     }
 
     let baseURL: URL
     let token: String
     var timeout: TimeInterval = 2.5
+    /// Assist language: "en", "es".
+    var language: String = "en"
 
     /// Returns the spoken reply when Home Assistant handled the sentence,
     /// or nil when Claude should take it.
@@ -70,7 +91,7 @@ struct HomeAssistantClient {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         let body: [String: Any] = [
             "text": text,
-            "language": "en",
+            "language": language,
             // The built-in agent only: local intent matching, no LLM, so it's fast
             // and says "no match" instead of guessing.
             "agent_id": "conversation.home_assistant",
@@ -98,7 +119,7 @@ struct HomeAssistantClient {
             let speech = ((resp["speech"] as? [String: Any])?["plain"] as? [String: Any])?["speech"] as? String ?? ""
             if type == "action_done" || type == "query_answer" {
                 print("[HA] \(type) in \(ms) ms")
-                return Result(speech: speech.isEmpty ? "Done." : speech)
+                return Result(speech: speech.isEmpty ? (language == "es" ? "Listo." : "Done.") : speech)
             }
             let code = (resp["data"] as? [String: Any])?["code"] as? String ?? type
             print("[HA] not handled (\(code)) in \(ms) ms → Claude")

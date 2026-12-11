@@ -34,10 +34,10 @@ enum FrameSourceStatus {
 
     var label: String {
         switch self {
-        case .disconnected: return "Disconnected"
-        case .connecting: return "Connecting..."
-        case .connected: return "Connected"
-        case .error(let msg): return "Error: \(msg)"
+        case .disconnected: return String(localized: "Disconnected")
+        case .connecting: return String(localized: "Connecting...")
+        case .connected: return String(localized: "Connected")
+        case .error(let msg): return String(localized: "Error: \(msg)")
         }
     }
 

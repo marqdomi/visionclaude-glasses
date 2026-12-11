@@ -20,7 +20,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
 
     // MARK: - State
 
-    @Published var glassesName: String = "Not Connected"
+    @Published var glassesName: String = String(localized: "Not Connected")
     @Published var hasActiveDevice: Bool = false
     @Published var registrationState: String = "unregistered"
     @Published var isRegistered: Bool = false
@@ -59,6 +59,14 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     private var frameInterval: TimeInterval = 1.0
     private var jpegQuality: CGFloat = 0.5
     private var lastCaptureTime: Date = .distantPast
+
+    /// Ask the glasses for a real photo (full sensor, like the capture button) instead of
+    /// using a frame of the live video. Over Bluetooth the video is only 504x896 and the SDK
+    /// lowers its quality further when the link is busy, so frames come out soft.
+    var highQualityPhotos = true
+    private var photoWaiter: CheckedContinuation<Data?, Never>?
+    /// Longest side of the photo sent to Claude. Claude downsizes larger images anyway.
+    private static let photoMaxSide: CGFloat = 1920
 
     // MARK: - Configuration
 
@@ -122,7 +130,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
             try await Wearables.shared.startRegistration()
         } catch {
             print("[RayBan] Registration error: \(error)")
-            connectionStatus = .error("Registration failed: \(error.localizedDescription)")
+            connectionStatus = .error(String(localized: "Registration failed: \(error.localizedDescription)"))
         }
     }
 
@@ -138,7 +146,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         }
         guard isRegistered else {
             print("[RayBan] Not registered (state: \(wearables.registrationState)) — starting registration first")
-            connectionStatus = .error("Approve VisionClaude in the Meta AI app (Settings → Connect Glasses via Meta AI).")
+            connectionStatus = .error(String(localized: "Approve VisionClaude in the Meta AI app (Settings → Connect Glasses via Meta AI)."))
             startAfterRegistration = true
             Task { await register() }
             return
@@ -153,7 +161,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         deviceMonitorTask = Task { @MainActor in
             for await device in selector.activeDeviceStream() {
                 self.hasActiveDevice = device != nil
-                self.glassesName = device != nil ? "Ray-Ban Meta" : "No Device"
+                self.glassesName = device != nil ? "Ray-Ban Meta" : String(localized: "No Device")
                 print("[RayBan] Active device: \(device != nil)")
                 if let id = device { self.logDevice(id); self.watchBattery(id) }
                 if device != nil && self.deviceSession == nil {
@@ -205,9 +213,9 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         print("[RayBan] Device '\(d.nameOrId())' type=\(d.deviceType()) link=\(d.linkState) compatibility=\(compat)")
         switch compat {
         case .deviceUpdateRequired:
-            connectionStatus = .error("Glasses firmware update required — update them in the Meta AI app.")
+            connectionStatus = .error(String(localized: "Glasses firmware update required — update them in the Meta AI app."))
         case .sdkUpdateRequired:
-            connectionStatus = .error("Meta SDK update required for these glasses.")
+            connectionStatus = .error(String(localized: "Meta SDK update required for these glasses."))
         default: break
         }
     }
@@ -225,7 +233,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
                 Task { @MainActor [weak self] in
                     print("[RayBan] Session error: \(error)")
                     if error == .datAppOnTheGlassesUpdateRequired {
-                        self?.connectionStatus = .error("Your glasses need a Meta software update. Opening Meta AI…")
+                        self?.connectionStatus = .error(String(localized: "Your glasses need a Meta software update. Opening Meta AI…"))
                         try? await Wearables.shared.openDATGlassesAppUpdate()
                     } else {
                         self?.connectionStatus = .error(error.localizedDescription)
@@ -274,7 +282,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
                     if self.deviceSession == nil, self.deviceSelector === sel { self.startSession(with: sel) }
                 }
             } else {
-                connectionStatus = .error("Glasses session keeps stopping. Turn the glasses off and on with the power switch, check Developer Mode in Meta AI, then reselect Meta Ray-Ban.")
+                connectionStatus = .error(String(localized: "Glasses session keeps stopping. Turn the glasses off and on with the power switch, check Developer Mode in Meta AI, then reselect Meta Ray-Ban."))
             }
         default:
             break
@@ -293,6 +301,11 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         // Skip the first few frames while exposure settles.
         let settle = Self.usesWiFiStreaming ? 12 : 8
         while Date() < deadline {
+            if camera != nil, framesSinceStart >= settle, highQualityPhotos,
+               let photo = await capturePhoto() {
+                keepCameraAlive()
+                return photo
+            }
             if camera != nil, framesSinceStart >= settle, let image = latestImage,
                let jpeg = image.jpegData(compressionQuality: jpegQuality) {
                 print("[RayBan] Captured frame after \(framesSinceStart) frames, \(Int(image.size.width * image.scale))x\(Int(image.size.height * image.scale)) (\(jpeg.count) bytes)")
@@ -325,11 +338,51 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         }
     }
 
+    /// A full-quality still photo from the glasses while the stream runs, resized for Claude.
+    /// nil if it fails or takes too long (the caller then uses a video frame).
+    private func capturePhoto(timeout: TimeInterval = 7) async -> Data? {
+        guard let stream = camera?.stream, photoWaiter == nil else { return nil }
+        let started = Date()
+        let raw: Data? = await withCheckedContinuation { (cont: CheckedContinuation<Data?, Never>) in
+            photoWaiter = cont
+            guard stream.capturePhoto(format: .jpeg) else {
+                print("[RayBan] Photo capture refused; using a video frame")
+                finishPhoto(nil)
+                return
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + timeout) { [weak self] in
+                guard let self, self.photoWaiter != nil else { return }
+                print("[RayBan] Photo took over \(Int(timeout)) s; using a video frame")
+                self.finishPhoto(nil)
+            }
+        }
+        guard let raw, let image = UIImage(data: raw) else { return nil }
+        let ms = Int(Date().timeIntervalSince(started) * 1000)
+        let w = image.size.width * image.scale, h = image.size.height * image.scale
+        let scale = min(1, Self.photoMaxSide / max(w, h))
+        let target = CGSize(width: (w * scale).rounded(), height: (h * scale).rounded())
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let resized = scale < 1
+            ? UIGraphicsImageRenderer(size: target, format: format).image { _ in image.draw(in: CGRect(origin: .zero, size: target)) }
+            : image
+        let jpeg = resized.jpegData(compressionQuality: 0.85)
+        print("[RayBan] Photo \(Int(w))x\(Int(h)) in \(ms) ms → sent \(Int(target.width))x\(Int(target.height)) (\(jpeg?.count ?? 0) bytes)")
+        return jpeg
+    }
+
+    private func finishPhoto(_ data: Data?) {
+        let waiter = photoWaiter
+        photoWaiter = nil
+        waiter?.resume(returning: data)
+    }
+
     func stopCamera() {
         cameraIdleTimer?.invalidate()
         cameraIdleTimer = nil
         guard camera != nil else { return }
         print("[RayBan] Camera off (idle)")
+        finishPhoto(nil)
         streamTokens.clear()
         camera?.stop()
         camera = nil
@@ -353,7 +406,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
             if status != .granted {
                 print("[RayBan] Requesting camera permission (opens Meta AI)...")
                 guard try await wearables.requestPermission(.camera) == .granted else {
-                    connectionStatus = .error("Camera permission denied. Grant it in the Meta AI app.")
+                    connectionStatus = .error(String(localized: "Camera permission denied. Grant it in the Meta AI app."))
                     return
                 }
             }
@@ -372,7 +425,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         print("[RayBan] Requesting \(Self.usesWiFiStreaming ? "720x1280 @ 30fps (Wi-Fi build)" : "504x896 @ 15fps (Bluetooth build)")")
         do {
             guard let newCamera = try session.addCamera(config: config) else {
-                connectionStatus = .error("Couldn't create the glasses camera. Try again.")
+                connectionStatus = .error(String(localized: "Couldn't create the glasses camera. Try again."))
                 return
             }
             camera = newCamera
@@ -419,10 +472,19 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
                 }
             }.store(in: streamTokens)
 
+            stream.photoDataPublisher.listen { [weak self] (photo: PhotoData) in
+                Task { @MainActor [weak self] in self?.finishPhoto(photo.data) }
+            }.store(in: streamTokens)
+
             stream.errorPublisher.listen { [weak self] (error: StreamError) in
                 Task { @MainActor [weak self] in
                     print("[RayBan] Stream error: \(error)")
                     guard let self else { return }
+                    // A failed photo doesn't stop the video: fall back to a frame.
+                    if error == .photoCaptureFailed {
+                        self.finishPhoto(nil)
+                        return
+                    }
                     let neverStreamed = self.framesSinceStart == 0
                     self.stopCamera()
                     // The stream sometimes can't start again on the same session (seen on iPad):
@@ -505,7 +567,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         connectionStatus = .disconnected
         latestFrame = nil
         latestImage = nil
-        glassesName = "Not Connected"
+        glassesName = String(localized: "Not Connected")
         hasActiveDevice = false
     }
 

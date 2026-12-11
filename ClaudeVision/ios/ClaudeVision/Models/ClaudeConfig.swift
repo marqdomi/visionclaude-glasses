@@ -19,14 +19,35 @@ struct ClaudeConfig: Codable {
     var homeAssistantFirst: Bool = true
     /// Filming a demo: camera stays on and requests send after a shorter pause.
     var filmingMode: Bool = false
+    /// Send a real photo from the glasses (sharper) instead of a frame of the live video.
+    var highQualityPhotos: Bool = true
     /// Home Assistant speech engine to speak replies with (e.g. a Fish Audio
     /// voice, "tts.my_voice"). Blank = ElevenLabs if set, else the iPhone voice.
     var homeAssistantVoice: String = ""
     /// "always": every sentence is sent. "wake": only sentences starting with
     /// "Hey Claude" (or the wake word), right after a glasses button press, or as
-    /// a quick follow-up to a reply.
+    /// a quick follow-up to a reply. "manual": voice-note style, nothing is heard
+    /// until you tap the mic or press the glasses button.
     var listenMode: String = "always"
     var wakeWord: String = "Claude"
+    /// Spoken language, as a locale: "en-US" or "es-MX". Sets speech recognition,
+    /// the iPhone voice, and Home Assistant's language. It doesn't change the app's
+    /// screens, which follow the iPhone's language. First launch: matches the iPhone.
+    var language: String = ClaudeConfig.defaultLanguage
+
+    /// "es-MX" when the iPhone's preferred language is Spanish, else "en-US".
+    static var defaultLanguage: String {
+        (Locale.preferredLanguages.first ?? "en").lowercased().hasPrefix("es") ? "es-MX" : "en-US"
+    }
+
+    static let supportedLanguages: [(id: String, name: String)] = [
+        ("en-US", "English"),
+        ("es-MX", "Español (México)"),
+    ]
+
+    /// "en", "es": the language part of `language`.
+    var languageCode: String { String(language.prefix(2)).lowercased() }
+    var isSpanish: Bool { languageCode == "es" }
 
     /// Host with whitespace, any scheme, path, or ":port" stripped, so a pasted
     /// "http://192.168.1.20:18790/" can't crash URL building.
@@ -62,8 +83,8 @@ struct ClaudeConfig: Codable {
 
     var hostProblem: String {
         cleanHost.isEmpty
-            ? "Enter your Mac's IP address in Settings → Host (it's shown on the dashboard at http://localhost:18790 on your Mac)."
-            : "\"\(cleanHost)\" is this iPhone, not your Mac. Enter your Mac's IP address in Settings → Host (shown on the dashboard)."
+            ? String(localized: "Enter your Mac's IP address in Settings → Host (it's shown on the dashboard at http://localhost:18790 on your Mac).")
+            : String(localized: "“\(cleanHost)” is this iPhone, not your Mac. Enter your Mac's IP address in Settings → Host (shown on the dashboard).")
     }
 
     /// Normalized Home Assistant base URL (adds http:// and :8123 when missing).
@@ -140,8 +161,10 @@ extension ClaudeConfig {
         homeAssistantURL = try c.decodeIfPresent(String.self, forKey: .homeAssistantURL) ?? homeAssistantURL
         homeAssistantFirst = try c.decodeIfPresent(Bool.self, forKey: .homeAssistantFirst) ?? homeAssistantFirst
         filmingMode = try c.decodeIfPresent(Bool.self, forKey: .filmingMode) ?? filmingMode
+        highQualityPhotos = try c.decodeIfPresent(Bool.self, forKey: .highQualityPhotos) ?? highQualityPhotos
         homeAssistantVoice = try c.decodeIfPresent(String.self, forKey: .homeAssistantVoice) ?? homeAssistantVoice
         listenMode = try c.decodeIfPresent(String.self, forKey: .listenMode) ?? listenMode
         wakeWord = try c.decodeIfPresent(String.self, forKey: .wakeWord) ?? wakeWord
+        language = try c.decodeIfPresent(String.self, forKey: .language) ?? language
     }
 }

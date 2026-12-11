@@ -133,7 +133,9 @@ class SpeechManager: NSObject, ObservableObject {
     @Published var isSpeaking: Bool = false
 
     // STT
-    private let speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
+    /// Locale for recognition and the iPhone voice ("en-US", "es-MX"). Set with setLanguage.
+    private(set) var language = "en-US"
+    private var speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
     private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
     private var recognitionTask: SFSpeechRecognitionTask?
     private var audioEngine = AVAudioEngine()
@@ -186,6 +188,15 @@ class SpeechManager: NSObject, ObservableObject {
         haVoiceBaseURL = engine.isEmpty ? nil : baseURL
         haVoiceEngine = engine
         if haVoiceBaseURL != nil { print("[Speech] Home Assistant voice: \(engine)") }
+    }
+
+    /// Switch the spoken language. Takes effect from the next recognition request.
+    func setLanguage(_ id: String) {
+        guard id != language else { return }
+        language = id
+        speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: id))
+        let onDevice = speechRecognizer?.supportsOnDeviceRecognition == true
+        print("[Speech] Language: \(id) (recognizer \(speechRecognizer == nil ? "unavailable" : onDevice ? "on-device" : "server"))")
     }
 
     func setVoice(_ voiceId: String) {
@@ -290,7 +301,7 @@ class SpeechManager: NSObject, ObservableObject {
         let recordingFormat = inputNode.outputFormat(forBus: 0)
         guard recordingFormat.channelCount > 0, recordingFormat.sampleRate > 0 else {
             throw NSError(domain: "SpeechManager", code: -1,
-                         userInfo: [NSLocalizedDescriptionKey: "Audio input not ready — try again"])
+                         userInfo: [NSLocalizedDescriptionKey: String(localized: "Audio input not ready — try again")])
         }
         inputNode.installTap(onBus: 0, bufferSize: 4096, format: recordingFormat) { [weak self] buffer, _ in
             self?.recognitionRequest?.append(buffer)
@@ -362,6 +373,23 @@ class SpeechManager: NSObject, ObservableObject {
         silenceTimer = Timer.scheduledTimer(withTimeInterval: pauseThreshold, repeats: false) { [weak self] _ in
             Task { @MainActor in self?.handleSpeechPause() }
         }
+    }
+
+    /// Send what was said so far right away, without waiting for the pause
+    /// (voice-note mode: tap the mic again to send). Returns false if nothing was heard.
+    @discardableResult
+    func finishNow() -> Bool {
+        let text = transcribedText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return false }
+        handleSpeechPause()
+        return true
+    }
+
+    /// Keep the mic itself running without recognizing anything, so a glasses
+    /// button press can start a request even with the phone locked.
+    func ensureMicRunning() {
+        guard !micRunning || !audioEngine.isRunning else { return }
+        do { try startMic() } catch { print("[Speech] Mic start failed: \(error.localizedDescription)") }
     }
 
     private func handleSpeechPause() {
@@ -530,16 +558,23 @@ class SpeechManager: NSObject, ObservableObject {
 
     private func speakWithApple(_ text: String) {
         let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
+        utterance.voice = Self.bestVoice(for: language)
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate
 
-        if let premiumVoice = AVSpeechSynthesisVoice.speechVoices().first(where: {
-            $0.language == "en-US" && $0.quality == .enhanced
-        }) {
-            utterance.voice = premiumVoice
-        }
-
         appleSynthesizer.speak(utterance)
+    }
+
+    /// The best installed iPhone voice for a locale: premium, then enhanced, then default.
+    /// Falls back to any voice of the same language (es-ES for es-MX) if the exact locale has none.
+    static func bestVoice(for locale: String) -> AVSpeechSynthesisVoice? {
+        let voices = AVSpeechSynthesisVoice.speechVoices()
+        let lang = String(locale.prefix(2))
+        func best(_ list: [AVSpeechSynthesisVoice]) -> AVSpeechSynthesisVoice? {
+            list.max { $0.quality.rawValue < $1.quality.rawValue }
+        }
+        return best(voices.filter { $0.language == locale })
+            ?? AVSpeechSynthesisVoice(language: locale)
+            ?? best(voices.filter { $0.language.hasPrefix(lang) })
     }
 
     func setPauseThreshold(_ threshold: TimeInterval) {

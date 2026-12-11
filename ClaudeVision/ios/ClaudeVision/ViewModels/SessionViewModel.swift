@@ -10,6 +10,21 @@ enum SessionState: String {
     case listening = "Listening"
     case thinking = "Thinking"
     case speaking = "Speaking"
+    /// Mic paused from the main screen, or voice-note mode waiting for a tap.
+    case paused = "Mic off"
+
+    /// Shown in the state pill, in the iPhone's language.
+    var label: String {
+        switch self {
+        case .disconnected: return String(localized: "Disconnected")
+        case .idle: return String(localized: "Ready")
+        case .standby: return String(localized: "Waiting for wake word")
+        case .listening: return String(localized: "Listening")
+        case .thinking: return String(localized: "Thinking")
+        case .speaking: return String(localized: "Speaking")
+        case .paused: return String(localized: "Mic off")
+        }
+    }
 }
 
 @MainActor
@@ -31,6 +46,12 @@ class SessionViewModel: ObservableObject {
             )
             speechManager.setVoice(config.elevenLabsVoiceId)
             speechManager.configureHomeAssistantVoice(baseURL: config.homeAssistantBaseURL, engineId: config.homeAssistantVoice)
+            if speechManager.language != config.language {
+                speechManager.setLanguage(config.language)
+                // Restart recognition so the new language applies right away.
+                if speechManager.isListening { startListening() }
+            }
+            if oldValue.listenMode != config.listenMode { listenModeChanged() }
             applyFilmingMode()
             config.save()
         }
@@ -49,6 +70,22 @@ class SessionViewModel: ObservableObject {
     @Published var glassesCameraOn = false
     /// The next request was started with a double press, so it should include what the glasses see.
     private var lookRequested = false
+    /// Vision on (eye button on the main screen): the glasses camera stays on and
+    /// every request includes what they see.
+    @Published var visionOn = false {
+        didSet {
+            guard visionOn != oldValue else { return }
+            print("[Session] Vision \(visionOn ? "on" : "off")")
+            applyFilmingMode()
+        }
+    }
+    /// Mic paused from the main screen (always / wake-word modes). The glasses
+    /// button still works while paused.
+    @Published var micMuted = false
+    /// When a request last included a picture. A follow-up shortly after, with the
+    /// camera still on ("there, now you can see it"), gets a picture too.
+    private var lastLookAt: Date?
+    private static let lookFollowUpWindow: TimeInterval = 30
     @Published var rayBanFrame: UIImage?
     @Published var glassesBattery: Int?
     @Published var glassesCharging = false
@@ -78,6 +115,7 @@ class SessionViewModel: ObservableObject {
             voiceId: config.elevenLabsVoiceId
         )
         speechManager.configureHomeAssistantVoice(baseURL: config.homeAssistantBaseURL, engineId: config.homeAssistantVoice)
+        speechManager.setLanguage(config.language)
 
         // Forward Ray-Ban frames for SwiftUI reactivity
         rayBanManager.$latestImage
@@ -174,7 +212,7 @@ class SessionViewModel: ObservableObject {
     private func handleDetectedCode(_ code: DetectedCode) {
         if modeManager.activeMode.id == "qr_scanner" {
             // In QR Scanner mode: automatically send to Claude
-            let message = "I scanned a \(code.type) code: \(code.value). What is this?"
+            let message = scannedMessage(code)
             Task { await self.sendText(message) }
         } else {
             // In other modes: show a toast notification
@@ -193,13 +231,19 @@ class SessionViewModel: ObservableObject {
     func sendCodeToChat(_ code: DetectedCode) {
         codeToastMessage = nil
         codeToastDetectedCode = nil
-        let message = "I scanned a \(code.type) code: \(code.value). What is this?"
+        let message = scannedMessage(code)
         Task { await self.sendText(message) }
+    }
+
+    private func scannedMessage(_ code: DetectedCode) -> String {
+        config.isSpanish
+            ? "Escaneé un código \(code.type): \(code.value). ¿Qué es?"
+            : "I scanned a \(code.type) code: \(code.value). What is this?"
     }
 
     func copyCodeToClipboard(_ code: DetectedCode) {
         UIPasteboard.general.string = code.value
-        codeToastMessage = "Copied!"
+        codeToastMessage = String(localized: "Copied!")
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
             self?.codeToastMessage = nil
             self?.codeToastDetectedCode = nil
@@ -322,6 +366,55 @@ class SessionViewModel: ObservableObject {
     private static let buttonWindow: TimeInterval = 10
 
     private var wakeMode: Bool { config.listenMode == "wake" }
+    /// Voice-note mode: nothing is recognized until the mic or glasses button is pressed.
+    var manualMode: Bool { config.listenMode == "manual" }
+    /// Recognition runs only after a button press (voice-note mode, or mic paused).
+    private var buttonOnly: Bool { manualMode || micMuted }
+
+    /// Main-screen mic button.
+    /// - Voice note: tap to talk, tap again to send now (or it sends after a pause).
+    /// - Always / wake word: tap to pause the mic, tap again to turn it back on.
+    func micButtonTapped() {
+        guard isConnected else { return }
+        if manualMode {
+            if armed && speechManager.isListening {
+                if !speechManager.finishNow() { disarm(tone: true) }
+            } else {
+                talkPressed("screen")
+            }
+            return
+        }
+        micMuted.toggle()
+        print("[Session] Mic \(micMuted ? "paused" : "on") from the main screen")
+        if micMuted {
+            armTimer?.invalidate()
+            armed = false
+            speechManager.stopListening()
+            state = .paused
+        } else {
+            speechManager.playEarcon(up: true)
+            startListening()
+        }
+    }
+
+    /// Main-screen chip: switch between always listening and voice-note mode.
+    func toggleVoiceNoteMode() {
+        config.listenMode = manualMode ? "always" : "manual"
+    }
+
+    private func listenModeChanged() {
+        armTimer?.invalidate()
+        armed = false
+        micMuted = false
+        guard isConnected else { return }
+        if manualMode {
+            speechManager.stopListening()
+            speechManager.ensureMicRunning()
+            state = .paused
+        } else {
+            startListening()
+        }
+    }
 
     /// Start the mic by itself once both Claude and the glasses video are up,
     /// so the wake word works without pressing anything first. Waits a moment so
@@ -337,13 +430,13 @@ class SessionViewModel: ObservableObject {
     }
 
     func startListening(followUp: Bool) {
-        if followUp && wakeMode && lastReplyAsked { arm(for: Self.followUpWindow) }
+        if followUp && (wakeMode || buttonOnly) && lastReplyAsked { arm(for: Self.followUpWindow) }
         startListening()
     }
 
     private func arm(for seconds: TimeInterval) {
         armed = true
-        if state == .standby { state = .listening }
+        if state == .standby || state == .paused { state = .listening }
         scheduleDisarm(after: seconds)
     }
 
@@ -367,7 +460,12 @@ class SessionViewModel: ObservableObject {
         armTimer = nil
         guard armed else { return }
         armed = false
-        if wakeMode && state == .listening {
+        if buttonOnly && (state == .listening || state == .standby) {
+            // Voice note / paused mic: stop hearing until the next press.
+            speechManager.stopListening()
+            state = .paused
+            if tone { speechManager.playEarcon(up: false) }
+        } else if wakeMode && state == .listening {
             state = .standby
             if tone { speechManager.playEarcon(up: false) }
         }
@@ -402,6 +500,7 @@ class SessionViewModel: ObservableObject {
 
     private func gate(_ text: String) -> String? {
         let stripped = Self.stripWakeWord(text, word: config.wakeWord)
+        if buttonOnly { return armed ? (stripped ?? text) : nil }
         if !wakeMode { return stripped ?? text }
         if let rest = stripped {
             if rest.isEmpty {
@@ -423,14 +522,21 @@ class SessionViewModel: ObservableObject {
         var variants = [String]()
         // Longest first, so "Mark's" isn't cut short at "Mark".
         if w == "mars" { variants += ["mars's", "mark's", "mar's", "mars'", "marks", "mark"] }
-        if w == "claude" { variants += ["claude's", "cloud's", "clouds", "cloud", "claud", "clod"] }
+        // Spanish recognition tends to hear "Claude" as "Clod", "Clot", "Cloud" or "Claud".
+        if w == "claude" { variants += ["claude's", "cloud's", "clouds", "cloud", "claud", "clod", "clot", "clode", "clau"] }
         variants.append(NSRegularExpression.escapedPattern(for: w))
-        let pattern = "^\\W*(?:(?:hey|hi|hay|okay|ok|yo)[\\s,]+)?(?:" + variants.joined(separator: "|") + ")\\b[\\s,.!?:;-]*"
+        // Greetings in English and Spanish: "Hey Claude", "Oye Claude", "Hola Claude".
+        let greetings = "hey|hi|hay|okay|ok|yo|oye|óyeme|oyes|hola|ey|ei|oiga"
+        let pattern = "^\\W*(?:(?:" + greetings + ")[\\s,]+)?(?:" + variants.joined(separator: "|") + ")\\b[\\s,.!?¡:;-]*"
         guard let re = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return nil }
         let ns = text as NSString
         guard let m = re.firstMatch(in: text, range: NSRange(location: 0, length: ns.length)) else { return nil }
         var rest = ns.substring(from: m.range.upperBound).trimmingCharacters(in: .whitespacesAndNewlines)
-        if let first = rest.first { rest = first.uppercased() + rest.dropFirst() }
+        // Capitalize the first letter, after a Spanish "¿" if there is one.
+        let lead = rest.hasPrefix("¿") ? "¿" : ""
+        var body = rest.dropFirst(lead.count)
+        if let first = body.first { body = Substring(first.uppercased()) + body.dropFirst() }
+        rest = lead + body
         return rest
     }
 
@@ -438,8 +544,17 @@ class SessionViewModel: ObservableObject {
         if speechManager.isSpeaking {
             speechManager.stopSpeaking()
         }
+        if buttonOnly && !armed {
+            // Voice note / paused mic: keep the mic itself alive, recognize nothing.
+            speechManager.stopListening()
+            speechManager.ensureMicRunning()
+            state = .paused
+            return
+        }
         do {
-            speechManager.contextualStrings = ["Hey \(config.wakeWord)", config.wakeWord]
+            speechManager.contextualStrings = config.isSpanish
+                ? ["Oye \(config.wakeWord)", "Hola \(config.wakeWord)", config.wakeWord]
+                : ["Hey \(config.wakeWord)", config.wakeWord]
             try speechManager.startListening()
             if micFailures > 0 { print("[Session] Mic back after \(micFailures) failed starts") }
             micFailures = 0
@@ -447,7 +562,7 @@ class SessionViewModel: ObservableObject {
             errorMessage = nil
         } catch {
             micFailures += 1
-            errorMessage = "Mic: \(error.localizedDescription)"
+            errorMessage = String(localized: "Mic: \(error.localizedDescription)")
             if micFailures == 1 || micFailures % 10 == 0 {
                 print("[Session] Mic start failed (\(micFailures)x): \(error.localizedDescription); retrying")
             }
@@ -470,7 +585,8 @@ class SessionViewModel: ObservableObject {
     /// Filming mode keeps the glasses camera on and sends after ~1 s of quiet instead of the usual pause.
     func applyFilmingMode() {
         speechManager.setPauseThreshold(config.filmingMode ? min(config.speechPauseThreshold, 1.0) : config.speechPauseThreshold)
-        rayBanManager.keepCameraOn = config.filmingMode
+        rayBanManager.keepCameraOn = config.filmingMode || visionOn
+        rayBanManager.highQualityPhotos = config.highQualityPhotos
     }
 
     private func setupBindings() {
@@ -581,8 +697,13 @@ class SessionViewModel: ObservableObject {
         state = .thinking
         errorMessage = nil
 
-        let wantsLook = lookRequested || HomeAssistantClient.pointsAtSomething(text)
+        // A follow-up right after a picture, with the camera still on, gets one too
+        // ("there, now you can see it").
+        let recentLook = lastLookAt.map { Date().timeIntervalSince($0) < Self.lookFollowUpWindow } ?? false
+        let followUpLook = recentLook && rayBanManager.cameraOn
+        let wantsLook = lookRequested || visionOn || followUpLook || HomeAssistantClient.pointsAtSomething(text)
         lookRequested = false
+        if wantsLook { lastLookAt = Date() }
 
         // Fast path: plain home commands go straight to Home Assistant.
         if !wantsLook, !HomeAssistantClient.needsVision(text), !HomeAssistantClient.isPersonalQuestion(text),
@@ -590,7 +711,7 @@ class SessionViewModel: ObservableObject {
            !HomeAssistantClient.needsVision(text) {
             let token = HomeAssistantToken.load()
             if !token.isEmpty,
-               let result = await HomeAssistantClient(baseURL: haURL, token: token).handle(text) {
+               let result = await HomeAssistantClient(baseURL: haURL, token: token, language: config.languageCode).handle(text) {
                 transcript.append(TranscriptMessage(role: .assistant, text: result.speech))
                 bridge.logLocalExchange(heard: text, said: result.speech)
                 lastReplyAsked = result.speech.trimmingCharacters(in: .whitespacesAndNewlines).hasSuffix("?")

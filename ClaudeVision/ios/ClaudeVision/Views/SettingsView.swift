@@ -273,7 +273,7 @@ struct SettingsView: View {
         haTestResult = "…"
         Task {
             guard let base = config.homeAssistantBaseURL, !haToken.isEmpty else {
-                haTestResult = "Add address and token"
+                haTestResult = String(localized: "Add address and token")
                 return
             }
             var req = URLRequest(url: base.appendingPathComponent("api/"))
@@ -282,9 +282,9 @@ struct SettingsView: View {
             do {
                 let (_, resp) = try await URLSession.shared.data(for: req)
                 let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
-                haTestResult = code == 200 ? "OK" : (code == 401 ? "Token rejected" : "HTTP \(code)")
+                haTestResult = code == 200 ? "OK" : (code == 401 ? String(localized: "Token rejected") : "HTTP \(code)")
             } catch {
-                haTestResult = "Can't reach it"
+                haTestResult = String(localized: "Can't reach it")
             }
         }
     }
@@ -328,10 +328,10 @@ struct SettingsView: View {
                     }
                     Text(mode.name)
                     Spacer()
-                    Toggle("", isOn: Binding(
+                    Toggle(isOn: Binding(
                         get: { modeManager.isBuiltInModeVisible(mode.id) },
                         set: { _ in modeManager.toggleBuiltInModeVisibility(id: mode.id) }
-                    ))
+                    )) { EmptyView() }
                     .labelsHidden()
                 }
             }
@@ -463,6 +463,18 @@ struct SettingsView: View {
                 }
             }
 
+            Toggle(isOn: $config.highQualityPhotos) {
+                HStack(spacing: 14) {
+                    settingIcon("camera.aperture", color: .red)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("High-quality photos")
+                        Text("A real photo from the glasses, sharper; takes a bit longer")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+
             // Device row
             HStack(spacing: 14) {
                 ZStack {
@@ -552,10 +564,20 @@ struct SettingsView: View {
     private var voiceSection: some View {
         Section {
             HStack(spacing: 14) {
+                settingIcon("globe", color: .green)
+                Picker("Speech Language", selection: $config.language) {
+                    ForEach(ClaudeConfig.supportedLanguages, id: \.id) { lang in
+                        Text(lang.name).tag(lang.id)
+                    }
+                }
+            }
+
+            HStack(spacing: 14) {
                 settingIcon("ear", color: .green)
                 Picker("Listen", selection: $config.listenMode) {
                     Text("Always").tag("always")
                     Text("Wake word or button").tag("wake")
+                    Text("Voice note (tap to talk)").tag("manual")
                 }
             }
 
@@ -599,6 +621,11 @@ struct SettingsView: View {
             Label("Voice & Speech", systemImage: "mic.circle")
                 .textCase(nil)
                 .font(.subheadline.weight(.semibold))
+        } footer: {
+            // Tips for Spanish speech, so they follow the speech language, not the UI language.
+            if config.isSpanish {
+                Text("Say “Oye Claude”. For a more natural voice, download an enhanced Spanish voice in Settings → Accessibility → Spoken Content → Voices → Spanish.")
+            }
         }
     }
 
@@ -685,10 +712,14 @@ struct SettingsView: View {
             do {
                 let bridge = ClaudeBridge(config: config)
                 let health = try await bridge.checkHealth()
-                testResult = "OK (\(health.status), \(bridge.activeRoute))"
+                let route = bridge.activeRoute == "away"
+                    ? String(localized: "away", comment: "Connection route: the away host (e.g. Tailscale)")
+                    : String(localized: "home", comment: "Connection route: the home host (local network)")
+                // Keep the "OK" prefix: the result's color depends on it.
+                testResult = "OK (\(health.status), \(route))"
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
             } catch {
-                testResult = "Failed"
+                testResult = String(localized: "Failed")
                 UINotificationFeedbackGenerator().notificationOccurred(.error)
             }
             isTesting = false
@@ -820,9 +851,9 @@ struct AddCustomModeView: View {
                                 .foregroundStyle(previewColor)
                         }
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(name.isEmpty ? "Untitled Mode" : name)
+                            Text(name.isEmpty ? String(localized: "Untitled Mode") : name)
                                 .font(.headline)
-                            Text(systemPrompt.isEmpty ? "No system prompt" : String(systemPrompt.prefix(50)) + "...")
+                            Text(systemPrompt.isEmpty ? String(localized: "No system prompt") : String(systemPrompt.prefix(50)) + "...")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
@@ -969,13 +1000,13 @@ struct RayBanInstructionsView: View {
         }
     }
 
-    private func sectionHeader(_ title: String, icon: String) -> some View {
+    private func sectionHeader(_ title: LocalizedStringKey, icon: String) -> some View {
         Label(title, systemImage: icon)
             .font(.headline)
             .foregroundStyle(accentColor)
     }
 
-    private func bulletPoint(_ text: String) -> some View {
+    private func bulletPoint(_ text: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "circle.fill")
                 .font(.system(size: 5))
@@ -987,13 +1018,13 @@ struct RayBanInstructionsView: View {
         .padding(.leading, 4)
     }
 
-    private func stepView(_ number: Int, _ text: String) -> some View {
+    private func stepView(_ number: Int, _ text: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 14) {
             ZStack {
                 Circle()
                     .fill(accentColor)
                     .frame(width: 28, height: 28)
-                Text("\(number)")
+                Text(verbatim: "\(number)")
                     .font(.caption.bold())
                     .foregroundStyle(.white)
             }
@@ -1003,7 +1034,7 @@ struct RayBanInstructionsView: View {
         .padding(.leading, 4)
     }
 
-    private func linkButton(_ title: String, url: String) -> some View {
+    private func linkButton(_ title: LocalizedStringKey, url: String) -> some View {
         Link(destination: URL(string: url)!) {
             HStack(spacing: 6) {
                 Image(systemName: "arrow.up.right.square")
