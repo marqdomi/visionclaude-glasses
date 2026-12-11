@@ -25,6 +25,7 @@ import { readFileSync, writeFileSync, mkdirSync, statSync, copyFileSync, existsS
 import { homedir, networkInterfaces } from 'os'
 import { join, extname, basename } from 'path'
 import type { ServerWebSocket } from 'bun'
+import QRCode from 'qrcode'
 
 // ── Config ──────────────────────────────────────────────────────────────────
 const PORT = Number(process.env.VISIONCLAUDE_PORT ?? 18790)
@@ -434,6 +435,38 @@ function mime(ext: string) {
   return m[ext] ?? 'application/octet-stream'
 }
 
+function localIPs(): string[] {
+  const nets = networkInterfaces()
+  const ips: string[] = []
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name] ?? []) {
+      if (net.family === 'IPv4' && !net.internal) ips.push(net.address)
+    }
+  }
+  return ips
+}
+
+// The address the phone should use: the bind address when it's a specific one
+// (e.g. a Tailscale IP), otherwise the same LAN IP the dashboard shows.
+function setupHost(): string | undefined {
+  if (BIND_HOST && !['0.0.0.0', '::', '127.0.0.1', '::1', 'localhost'].includes(BIND_HOST)) return BIND_HOST
+  return localIPs()[0]
+}
+
+function setupLink(host: string, port: number, token: string): string {
+  const q = new URLSearchParams({ host, port: String(port), token })
+  return `claudevision://setup?${q.toString()}`
+}
+
+function setupQRSvg(host: string, port: number, token: string): Promise<string> {
+  return QRCode.toString(setupLink(host, port, token), {
+    type: 'svg',
+    errorCorrectionLevel: 'M',
+    margin: 2,
+    color: { dark: '#000000', light: '#ffffff' },
+  })
+}
+
 Bun.serve({
   port: PORT,
   hostname: BIND_HOST,
@@ -460,25 +493,40 @@ Bun.serve({
 
     // ── Local IP endpoint ─────────────────────────────────────────────
     if (url.pathname === '/local-ip') {
-      const nets = networkInterfaces()
-      const ips: string[] = []
-      for (const name of Object.keys(nets)) {
-        for (const net of nets[name] ?? []) {
-          if (net.family === 'IPv4' && !net.internal) ips.push(net.address)
-        }
-      }
+      const ips = localIPs()
       return Response.json({ ips, preferred: ips[0] ?? 'unknown' })
     }
 
+    // Trust the socket's peer address, not the Host header (any LAN device can fake that)
+    const peer = server.requestIP(req)?.address ?? ''
+    const isLocal = peer === '127.0.0.1' || peer === '::1' || peer === '::ffff:127.0.0.1'
+
     // ── Token endpoint (localhost only — so user can grab it) ────────
     if (url.pathname === '/token') {
-      // Trust the socket's peer address, not the Host header (any LAN device can fake that)
-      const peer = server.requestIP(req)?.address ?? ''
-      const isLocal = peer === '127.0.0.1' || peer === '::1' || peer === '::ffff:127.0.0.1'
       if (!isLocal) {
         return Response.json({ error: 'token only available from localhost' }, { status: 403 })
       }
       return Response.json({ token: CHANNEL_TOKEN })
+    }
+
+    // ── Setup QR (localhost only — it contains the token) ────────────
+    // Scanned with the iPhone Camera app, it opens the app via its URL scheme
+    // and fills Host, Port and Token.
+    if (url.pathname === '/setup-qr.svg') {
+      if (!isLocal) {
+        return Response.json({ error: 'setup QR only available from localhost' }, { status: 403 })
+      }
+      const host = setupHost()
+      if (!host) return new Response('no LAN address found', { status: 503 })
+      try {
+        const svg = await setupQRSvg(host, PORT, CHANNEL_TOKEN)
+        return new Response(svg, {
+          headers: { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'no-store' },
+        })
+      } catch (e) {
+        log(`setup QR failed: ${e instanceof Error ? e.message : 'error'}`)
+        return new Response('QR generation failed', { status: 500 })
+      }
     }
 
     // ── Serve files (TTS audio, attachments) — token required ──────────

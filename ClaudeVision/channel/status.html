@@ -54,6 +54,16 @@
   .reveal-btn { font-family: inherit; font-size: 11px; padding: 4px 12px; border-radius: 4px; cursor: pointer;
     border: 1px solid #333; background: #1a1a1a; color: #888; transition: all 0.2s; margin-left: 8px; }
   .reveal-btn:hover { border-color: #E87B35; color: #E87B35; }
+  .qr-card { border-color: #E87B35; background: #0d0800; text-align: center; }
+  .qr-card::before { opacity: 0.8; }
+  .qr-frame { display: inline-block; background: #fff; padding: 10px; border-radius: 8px; margin: 4px 0 8px; cursor: pointer;
+    box-shadow: 0 0 16px rgba(232,123,53,0.35); }
+  .qr-frame img { display: block; width: 220px; height: 220px; image-rendering: pixelated; }
+  .qr-frame img { filter: blur(10px); transition: filter 0.3s; }
+  .qr-frame.revealed img { filter: none; }
+  .qr-hint { font-size: 12px; color: #c0c0c0; line-height: 1.6; }
+  .qr-hint .es { color: #888; }
+  .qr-note { font-size: 10px; color: #444; margin-top: 8px; }
 </style>
 </head><body>
 <div class="scanline"></div>
@@ -83,6 +93,21 @@
     <div class="status-row"><span class="status-label">Port</span><span class="status-value" id="port">18790</span></div>
     <div class="status-row"><span class="status-label">TTS</span><span class="status-value" id="tts-status"><span class="dot dot-yellow"></span>Checking...</span></div>
     <div class="status-row"><span class="status-label">Clients</span><span class="status-value"><span class="clients-badge" id="clients"><span class="dot dot-yellow"></span>0 connected</span></span></div>
+  </div>
+
+  <div class="card qr-card">
+    <div class="card-header"><span class="icon">▸</span> 📷 SCAN TO SET UP</div>
+    <div class="qr-frame" id="qr-frame" onclick="toggleQR()" title="Click to reveal / hide">
+      <img id="setup-qr" src="/setup-qr.svg" alt="VisionClaude setup QR code" onerror="qrFailed()">
+    </div>
+    <div class="qr-hint" id="qr-hint">
+      <div>Scan with your iPhone's Camera app to set up VisionClaude</div>
+      <div class="es">Escanéalo con la cámara de tu iPhone para configurar VisionClaude</div>
+    </div>
+    <div class="btn-row" style="margin-top:8px">
+      <button class="reveal-btn" onclick="toggleQR()" id="qr-reveal-btn">👁 Reveal QR</button>
+    </div>
+    <div class="qr-note">It contains your channel token: don't share it. Or enter the values below by hand. / Contiene tu token: no lo compartas. También puedes escribir los datos de abajo a mano.</div>
   </div>
 
   <div class="card token-card">
@@ -136,6 +161,7 @@
     <div class="card-header"><span class="icon">▸</span> 📖 QUICK REFERENCE</div>
     <div style="font-size:11px;line-height:1.8;color:#888;">
       <div style="margin-bottom:8px;color:#c0c0c0;font-size:12px;">Getting Started</div>
+      <div style="margin-bottom:4px;"><span style="color:#E87B35">Fastest:</span> reveal the QR above and scan it with the iPhone Camera app. Or by hand:</div>
       <div>1. Copy the <span style="color:#E87B35">Token</span> and <span style="color:#4ade80">Host IP</span> above</div>
       <div>2. Open VisionClaude on your iPhone → <span style="color:#c0c0c0">Settings</span></div>
       <div>3. Enter Host, Port (<span style="color:#c0c0c0">18790</span>), and Channel Token</div>
@@ -173,6 +199,8 @@ fetch('/local-ip').then(r=>r.json()).then(d=>{var ip=d.preferred||'unknown';docu
 fetch('/health').then(r=>r.json()).then(d=>{document.getElementById('tts-status').innerHTML=d.tts?'<span class="dot dot-green"></span>ElevenLabs':'<span class="dot dot-yellow"></span>Apple (add key below)';document.getElementById('clients').innerHTML='<span class="dot '+(d.clients>0?'dot-green':'dot-yellow')+'"></span>'+d.clients+' connected';document.getElementById('eleven-status').textContent=d.tts?'Key configured ✅':'No key set — using Apple TTS'}).catch(()=>{});
 setInterval(()=>{fetch('/health').then(r=>r.json()).then(d=>{document.getElementById('clients').innerHTML='<span class="dot '+(d.clients>0?'dot-green':'dot-yellow')+'"></span>'+d.clients+' connected'}).catch(()=>{})},3000);
 
+function toggleQR(){var f=document.getElementById('qr-frame');f.classList.toggle('revealed');document.getElementById('qr-reveal-btn').textContent=f.classList.contains('revealed')?'🙈 Hide QR':'👁 Reveal QR'}
+function qrFailed(){document.getElementById('qr-frame').style.display='none';document.getElementById('qr-reveal-btn').style.display='none';document.getElementById('qr-hint').innerHTML='<div>QR only available when this page is opened from localhost on the Mac. Use the manual settings below.</div><div class="es">El QR solo aparece si abres esta página desde localhost en la Mac. Usa los datos de abajo.</div>'}
 function copy(id){var t=document.getElementById(id).textContent;navigator.clipboard.writeText(t).then(()=>{var btn=document.getElementById('copy-'+id+'-btn');if(btn){var o=btn.textContent;btn.textContent='✅ Copied!';setTimeout(()=>btn.textContent=o,2000)}})}
 function toggleReveal(id,btn){var el=document.getElementById(id);el.classList.toggle('revealed');btn.textContent=el.classList.contains('revealed')?'🙈 Hide':'👁 Reveal'}
 function toggleRevealAll(btn){var els=document.querySelectorAll('#ip,#ws-url');var show=!els[0].classList.contains('revealed');els.forEach(el=>{show?el.classList.add('revealed'):el.classList.remove('revealed')});btn.textContent=show?'🙈 Hide All':'👁 Reveal All'}
