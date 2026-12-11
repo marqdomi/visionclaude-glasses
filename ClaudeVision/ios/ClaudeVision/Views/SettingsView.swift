@@ -29,13 +29,15 @@ struct SettingsView: View {
 
                 // -- Server Settings --
                 serverSection
-                homeAssistantSection
+
+                // -- Meta Ray-Ban Glasses --
+                rayBanSection
 
                 // -- Voice & Speech --
                 voiceSection
 
-                // -- Meta Ray-Ban Glasses --
-                rayBanSection
+                // -- Optional: smart home --
+                homeAssistantSection
             }
             .listStyle(.insetGrouped)
             .navigationTitle("Settings")
@@ -454,12 +456,41 @@ struct SettingsView: View {
 
     // MARK: - Ray-Ban Section
 
+    private var cameraModeDetail: LocalizedStringKey {
+        switch config.cameraMode {
+        case "always": return "Every question gets a photo. Faster; uses more battery and the glasses' light stays on."
+        case "off": return "Claude never takes pictures, not even on a double press."
+        default: return "Looks when you ask (“what's this?”, “look”) or double-press, then turns off."
+        }
+    }
+
     private var rayBanSection: some View {
         Section {
-            Toggle(isOn: $config.filmingMode) {
+            HStack(spacing: 14) {
+                settingIcon("eye", color: .red)
+                Picker(selection: $config.cameraMode) {
+                    Text("Auto").tag("auto")
+                    Text("Always").tag("always")
+                    Text("Off").tag("off")
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Camera")
+                        Text(cameraModeDetail)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+
+            Toggle(isOn: $config.thinkingSound) {
                 HStack(spacing: 14) {
-                    settingIcon("video.fill", color: .red)
-                    Text("Filming mode")
+                    settingIcon("ellipsis.bubble", color: .red)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Sound while thinking")
+                        Text("A soft pulse in the glasses until Claude answers")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
 
@@ -575,9 +606,9 @@ struct SettingsView: View {
             HStack(spacing: 14) {
                 settingIcon("ear", color: .green)
                 Picker("Listen", selection: $config.listenMode) {
+                    Text("Hey Claude").tag("wake")
                     Text("Always").tag("always")
-                    Text("Wake word or button").tag("wake")
-                    Text("Voice note (tap to talk)").tag("manual")
+                    Text("Button only").tag("manual")
                 }
             }
 

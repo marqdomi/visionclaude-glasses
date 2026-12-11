@@ -424,7 +424,37 @@ class SpeechManager: NSObject, ObservableObject {
         playTones([1175.0, 1175.0], duration: 0.05, gap: 0.06)
     }
 
+    /// "Thinking" pulse while Claude works on an answer: a soft two-note rise every ~1.1 s,
+    /// looped until `stopThinkingSound()`. Its own sound, quieter than the other tones.
+    private var thinkingPlayer: AVAudioPlayer?
+    func startThinkingSound() {
+        guard thinkingPlayer?.isPlaying != true else { return }
+        var d = toneData([784.0, 1047.0], duration: 0.07, gap: 0.05, amplitude: 5000)
+        d = padWav(d, silence: 0.9)
+        thinkingPlayer = try? AVAudioPlayer(data: d)
+        thinkingPlayer?.numberOfLoops = -1
+        thinkingPlayer?.volume = 0.35
+        thinkingPlayer?.play()
+    }
+
+    func stopThinkingSound() {
+        thinkingPlayer?.stop()
+        thinkingPlayer = nil
+    }
+
     private func playTones(_ freqs: [Double], duration dur: Double, gap: Double) {
+        earconPlayer = try? AVAudioPlayer(data: toneData(freqs, duration: dur, gap: gap))
+        earconPlayer?.volume = 0.6
+        earconPlayer?.play()
+    }
+
+    /// Re-wraps a mono 16 kHz WAV from `toneData` with trailing silence.
+    private func padWav(_ wav: Data, silence: Double) -> Data {
+        let pcm = wav.subdata(in: 44..<wav.count) + Data(count: Int(16000 * silence) * 2)
+        return wavData(pcm)
+    }
+
+    private func toneData(_ freqs: [Double], duration dur: Double, gap: Double, amplitude: Double = 9000) -> Data {
         let rate = 16000
         var pcm = [Int16]()
         for (k, f) in freqs.enumerated() {
@@ -432,22 +462,26 @@ class SpeechManager: NSObject, ObservableObject {
             let n = Int(Double(rate) * dur)
             for i in 0..<n {
                 let env = min(1, Double(min(i, n - i)) / 160)
-                pcm.append(Int16(sin(2 * .pi * f * Double(i) / Double(rate)) * 9000 * env))
+                pcm.append(Int16(sin(2 * .pi * f * Double(i) / Double(rate)) * amplitude * env))
             }
         }
+        return wavData(pcm.withUnsafeBytes { Data($0) })
+    }
+
+    private func wavData(_ pcmBytes: Data) -> Data {
+        let rate = 16000
         var d = Data()
         func u32(_ v: UInt32) { var x = v.littleEndian; d.append(Data(bytes: &x, count: 4)) }
         func u16(_ v: UInt16) { var x = v.littleEndian; d.append(Data(bytes: &x, count: 2)) }
-        d.append(contentsOf: Array("RIFF".utf8)); u32(UInt32(36 + pcm.count * 2)); d.append(contentsOf: Array("WAVEfmt ".utf8))
+        d.append(contentsOf: Array("RIFF".utf8)); u32(UInt32(36 + pcmBytes.count)); d.append(contentsOf: Array("WAVEfmt ".utf8))
         u32(16); u16(1); u16(1); u32(UInt32(rate)); u32(UInt32(rate * 2)); u16(2); u16(16)
-        d.append(contentsOf: Array("data".utf8)); u32(UInt32(pcm.count * 2))
-        pcm.withUnsafeBytes { d.append(contentsOf: $0) }
-        earconPlayer = try? AVAudioPlayer(data: d)
-        earconPlayer?.volume = 0.6
-        earconPlayer?.play()
+        d.append(contentsOf: Array("data".utf8)); u32(UInt32(pcmBytes.count))
+        d.append(pcmBytes)
+        return d
     }
 
     func stopSpeaking() {
+        stopThinkingSound()
         stopStream()
         AudioDataPlayer.shared.stop()
         appleSynthesizer.stopSpeaking(at: .immediate)

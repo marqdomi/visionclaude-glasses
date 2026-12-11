@@ -17,6 +17,14 @@ struct ClaudeVisionApp: App {
             ContentView()
                 .preferredColorScheme(.dark)
                 .onOpenURL { url in
+                    // Setup QR from the Mac's dashboard: claudevision://setup?host=…&port=…&token=…
+                    // (don't log the URL: it carries the channel token)
+                    if let link = SetupLink(url: url) {
+                        print("[App] Received setup link for \(link.host):\(link.port)")
+                        NotificationCenter.default.post(name: .visionClaudeSetupLink, object: link)
+                        return
+                    }
+
                     // Handle Meta AI callback after registration/permission
                     guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
                           components.queryItems?.contains(where: { $0.name == "metaWearablesAction" }) == true

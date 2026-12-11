@@ -14,7 +14,8 @@ struct ContentView: View {
     @State private var showSettings = false
     @State private var textInput = ""
     @State private var hasRequestedPermissions = false
-    @State private var isTextFieldFocused = false
+    @State private var showKeyboard = false
+    @FocusState private var textFieldFocused: Bool
 
     var body: some View {
         ZStack {
@@ -91,16 +92,30 @@ struct ContentView: View {
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
 
-                // -- Text Input --
-                textInputBar
-                    .padding(.horizontal, 16)
-                    .padding(.top, 10)
+                // -- Text Input (behind the keyboard button; most use is by voice) --
+                if showKeyboard {
+                    textInputBar
+                        .padding(.horizontal, 16)
+                        .padding(.top, 10)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
 
                 // -- Bottom Controls (frosted glass) --
                 bottomControls
                     .padding(.top, 8)
                     .padding(.bottom, 8)
             }
+        }
+        .alert(
+            "Connect to this Mac?",
+            isPresented: Binding(get: { viewModel.pendingSetup != nil },
+                                 set: { if !$0 { viewModel.pendingSetup = nil } }),
+            presenting: viewModel.pendingSetup
+        ) { _ in
+            Button("Connect") { viewModel.applyPendingSetup() }
+            Button("Cancel", role: .cancel) { viewModel.pendingSetup = nil }
+        } message: { link in
+            Text("VisionClaude will send what you say and what the glasses see to \(link.host):\(String(link.port)). Only accept a code from your own dashboard.")
         }
         .sheet(isPresented: $showSettings) {
             SettingsView(
@@ -121,6 +136,8 @@ struct ContentView: View {
         .animation(.easeInOut(duration: 0.2), value: viewModel.state)
         .animation(.easeInOut(duration: 0.2), value: viewModel.errorMessage != nil)
         .animation(.easeInOut(duration: 0.25), value: viewModel.codeToastMessage != nil)
+        .animation(.easeInOut(duration: 0.2), value: showKeyboard)
+        .animation(.easeInOut(duration: 0.35), value: viewModel.photoFlash != nil)
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
         }
@@ -147,7 +164,7 @@ struct ContentView: View {
             ZStack {
                 RayBanVideoView(rayBanManager: viewModel.rayBanManager)
 
-                if viewModel.rayBanFrame == nil {
+                if viewModel.rayBanFrame == nil && viewModel.photoFlash == nil {
                     Color.black
                     VStack(spacing: 16) {
                         Image(systemName: "eyeglasses")
@@ -157,9 +174,11 @@ struct ContentView: View {
                                 startPoint: .top, endPoint: .bottom
                             ))
                         if viewModel.frameSourceStatus.isConnected && !viewModel.glassesCameraOn {
-                            Text("Camera off · tap the eye or double-press to look")
+                            Text(cameraOffHint)
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 32)
                         } else if viewModel.frameSourceStatus.isConnected {
                             ProgressView()
                                 .tint(.anthropicOrange)
@@ -174,7 +193,33 @@ struct ContentView: View {
                         }
                     }
                 }
+
+                // The sharp photo Claude just got, over the (softer) live preview.
+                if let photo = viewModel.photoFlash {
+                    Color.black
+                    Image(uiImage: photo)
+                        .resizable()
+                        .scaledToFill()
+                        .clipped()
+                    VStack {
+                        Spacer().frame(height: 110)
+                        Label("What Claude saw", systemImage: "camera.fill")
+                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .background(.ultraThinMaterial, in: Capsule())
+                        Spacer()
+                    }
+                }
             }
+        }
+    }
+
+    private var cameraOffHint: LocalizedStringKey {
+        switch viewModel.config.cameraMode {
+        case "off": return "Camera off · Claude won't look"
+        default: return "Camera on when you ask · say “what's this?” or double-press"
         }
     }
 
@@ -190,60 +235,70 @@ struct ContentView: View {
     // MARK: - Top Bar
 
     private var topBar: some View {
-        HStack(spacing: 10) {
-            // Connection indicator
+        HStack(spacing: 8) {
+            // Mac (Claude Code) connection
             HStack(spacing: 6) {
                 Circle()
                     .fill(viewModel.isConnected ? .green : .red)
                     .frame(width: 8, height: 8)
                     .shadow(color: viewModel.isConnected ? .green.opacity(0.5) : .red.opacity(0.5), radius: 4)
+                Text("Mac")
+                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white)
+            }
+            .padding(.horizontal, 11)
+            .padding(.vertical, 8)
+            .background(.ultraThinMaterial, in: Capsule())
 
-                Image(systemName: viewModel.connectionMode == .channel ? "bolt.fill" : "globe")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(viewModel.isConnected ? .white : .white.opacity(0.5))
-
-                Image(systemName: viewModel.activeFrameSource.icon)
-                    .font(.system(size: 11, weight: .medium))
+            // Glasses: connection and battery
+            HStack(spacing: 5) {
+                Image(systemName: "eyeglasses")
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(frameSourceColor)
-
                 if let level = viewModel.glassesBattery {
-                    HStack(spacing: 3) {
-                        Image(systemName: batteryIcon(level: level, charging: viewModel.glassesCharging))
-                            .font(.system(size: 11, weight: .medium))
-                        Text("\(level)%")
-                            .font(.system(size: 11, weight: .semibold, design: .rounded).monospacedDigit())
-                    }
-                    .foregroundStyle(level <= 20 && !viewModel.glassesCharging ? .red : .white)
+                    Image(systemName: batteryIcon(level: level, charging: viewModel.glassesCharging))
+                        .font(.system(size: 11, weight: .medium))
+                    Text("\(level)%")
+                        .font(.system(size: 12, weight: .semibold, design: .rounded).monospacedDigit())
                 }
             }
-            .padding(.horizontal, 12)
+            .foregroundStyle(viewModel.glassesBattery.map { $0 <= 20 && !viewModel.glassesCharging } == true ? .red : .white)
+            .padding(.horizontal, 11)
             .padding(.vertical, 8)
             .background(.ultraThinMaterial, in: Capsule())
 
             // State pill (hidden while just waiting for the wake word)
-            if viewModel.state != .standby {
-            HStack(spacing: 5) {
-                stateIcon
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(stateColor)
-                Text(viewModel.state.label)
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                    .fixedSize()
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(.ultraThinMaterial, in: Capsule())
-            }
-
-            if viewModel.isProcessing {
-                ProgressView()
-                    .tint(.anthropicOrange)
-                    .scaleEffect(0.8)
+            if viewModel.state != .standby && viewModel.state != .disconnected {
+                HStack(spacing: 5) {
+                    stateIcon
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(stateColor)
+                    Text(viewModel.state.label)
+                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+                .padding(.horizontal, 11)
+                .padding(.vertical, 8)
+                .background(.ultraThinMaterial, in: Capsule())
             }
 
-            Spacer()
+            Spacer(minLength: 4)
+
+            // Keyboard: type instead of talking
+            Button {
+                triggerHaptic(.light)
+                showKeyboard.toggle()
+                textFieldFocused = showKeyboard
+            } label: {
+                Image(systemName: showKeyboard ? "keyboard.chevron.compact.down" : "keyboard")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.85))
+                    .frame(width: 36, height: 36)
+                    .background(.ultraThinMaterial, in: Circle())
+            }
+            .accessibilityLabel(Text("Type a message"))
 
             // Settings button
             Button {
@@ -256,6 +311,7 @@ struct ContentView: View {
                     .frame(width: 36, height: 36)
                     .background(.ultraThinMaterial, in: Circle())
             }
+            .accessibilityLabel(Text("Settings"))
         }
     }
 
@@ -369,6 +425,7 @@ struct ContentView: View {
         HStack(spacing: 10) {
             HStack(spacing: 8) {
                 TextField("Message...", text: $textInput, axis: .vertical)
+                    .focused($textFieldFocused)
                     .lineLimit(1...4)
                     .textFieldStyle(.plain)
                     .foregroundStyle(.white)
@@ -397,29 +454,43 @@ struct ContentView: View {
     private var bottomControls: some View {
         VStack(spacing: 6) {
             HStack(spacing: 0) {
-                // Left: always listening <-> voice note
-                sideButton(
-                    icon: viewModel.manualMode ? "hand.tap.fill" : "ear.fill",
-                    label: viewModel.manualMode ? "Voice note" : "Always",
-                    active: viewModel.manualMode
-                ) {
-                    triggerHaptic(.light)
-                    viewModel.toggleVoiceNoteMode()
+                // Left: how Claude listens
+                Menu {
+                    Picker(selection: $viewModel.config.listenMode) {
+                        listenOption("wake", "Hey Claude", "person.wave.2.fill",
+                                     "Only what starts with “Hey Claude”, plus the button")
+                        listenOption("always", "Always", "ear.fill",
+                                     "Everything it hears, including other people")
+                        listenOption("manual", "Button only", "hand.tap.fill",
+                                     "Nothing until you press the mic or the glasses button")
+                    } label: { EmptyView() }
+                } label: {
+                    sideButtonLabel(icon: listenIcon, label: listenLabel, active: viewModel.config.listenMode != "always")
                 }
+                .simultaneousGesture(TapGesture().onEnded { triggerHaptic(.light) })
+                .disabled(!viewModel.isConnected)
+                .opacity(viewModel.isConnected ? 1 : 0.5)
                 .frame(maxWidth: .infinity)
 
                 micButton
                     .frame(maxWidth: .infinity)
 
-                // Right: vision on/off (glasses camera stays on, every request sends a picture)
-                sideButton(
-                    icon: viewModel.visionOn ? "eye.fill" : "eye.slash",
-                    label: viewModel.visionOn ? "Vision" : "No vision",
-                    active: viewModel.visionOn
-                ) {
-                    triggerHaptic(.light)
-                    viewModel.visionOn.toggle()
+                // Right: when Claude looks through the glasses
+                Menu {
+                    Picker(selection: $viewModel.config.cameraMode) {
+                        listenOption("auto", "Auto", "eye",
+                                     "Looks when you ask or double-press; saves battery")
+                        listenOption("always", "Always", "eye.fill",
+                                     "Every question gets a photo; faster, uses more battery")
+                        listenOption("off", "Off", "eye.slash",
+                                     "Never takes pictures")
+                    } label: { EmptyView() }
+                } label: {
+                    sideButtonLabel(icon: cameraIcon, label: cameraLabel, active: viewModel.config.cameraAlways)
                 }
+                .simultaneousGesture(TapGesture().onEnded { triggerHaptic(.light) })
+                .disabled(!viewModel.isConnected)
+                .opacity(viewModel.isConnected ? 1 : 0.5)
                 .frame(maxWidth: .infinity)
             }
 
@@ -431,6 +502,49 @@ struct ContentView: View {
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 8)
+    }
+
+    /// One option in the listening/camera menus: title, icon and a one-line explanation.
+    private func listenOption(_ tag: String, _ title: LocalizedStringKey, _ icon: String, _ detail: LocalizedStringKey) -> some View {
+        Label {
+            Text(title)
+            Text(detail)
+        } icon: {
+            Image(systemName: icon)
+        }
+        .tag(tag)
+    }
+
+    private var listenIcon: String {
+        switch viewModel.config.listenMode {
+        case "wake": return "person.wave.2.fill"
+        case "manual": return "hand.tap.fill"
+        default: return "ear.fill"
+        }
+    }
+
+    private var listenLabel: LocalizedStringKey {
+        switch viewModel.config.listenMode {
+        case "wake": return "Hey Claude"
+        case "manual": return "Button only"
+        default: return "Always"
+        }
+    }
+
+    private var cameraIcon: String {
+        switch viewModel.config.cameraMode {
+        case "always": return "eye.fill"
+        case "off": return "eye.slash"
+        default: return "eye"
+        }
+    }
+
+    private var cameraLabel: LocalizedStringKey {
+        switch viewModel.config.cameraMode {
+        case "always": return "Camera: always"
+        case "off": return "Camera: off"
+        default: return "Camera: auto"
+        }
     }
 
     private var micButton: some View {
@@ -478,25 +592,21 @@ struct ContentView: View {
         }
     }
 
-    private func sideButton(icon: String, label: LocalizedStringKey, active: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 4) {
-                Image(systemName: icon)
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(active ? Color.anthropicOrange : .white)
-                    .frame(width: 48, height: 48)
-                    .background(.ultraThinMaterial, in: Circle())
-                    .overlay(Circle().strokeBorder(active ? Color.anthropicOrange.opacity(0.8) : .clear, lineWidth: 1.5))
-                    .contentTransition(.symbolEffect(.replace))
-                Text(label)
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.9))
-                    .lineLimit(1)
-                    .fixedSize()
-            }
+    private func sideButtonLabel(icon: String, label: LocalizedStringKey, active: Bool) -> some View {
+        VStack(spacing: 4) {
+            Image(systemName: icon)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(active ? Color.anthropicOrange : .white)
+                .frame(width: 48, height: 48)
+                .background(.ultraThinMaterial, in: Circle())
+                .overlay(Circle().strokeBorder(active ? Color.anthropicOrange.opacity(0.8) : .clear, lineWidth: 1.5))
+                .contentTransition(.symbolEffect(.replace))
+            Text(label)
+                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .foregroundStyle(.white.opacity(0.9))
+                .lineLimit(1)
+                .fixedSize()
         }
-        .disabled(!viewModel.isConnected)
-        .opacity(viewModel.isConnected ? 1 : 0.5)
     }
 
     /// One line under the controls saying what the mic button does right now.
@@ -505,17 +615,16 @@ struct ContentView: View {
         case .disconnected: return "Tap to connect"
         case .speaking: return "Tap to interrupt"
         case .thinking: return "Thinking…"
+        case .listening:
+            if viewModel.config.listenMode == "always" { return "Listening · tap to send now" }
+            return "Talk, then tap again to send"
         default: break
         }
-        if viewModel.manualMode {
-            return viewModel.state == .listening
-                ? "Talk, then tap again to send"
-                : "Tap to talk (or press the glasses button)"
+        switch viewModel.config.listenMode {
+        case "wake": return "Say “Hey Claude”, or tap to talk"
+        case "manual": return "Tap to talk (or press the glasses button)"
+        default: return "Listening · tap to send now"
         }
-        if viewModel.micMuted {
-            return "Mic off · tap to turn it on"
-        }
-        return "Always listening · tap to turn the mic off"
     }
 
     // MARK: - Helpers
@@ -540,7 +649,7 @@ struct ContentView: View {
         case .listening: Image(systemName: "waveform")
         case .thinking: Image(systemName: "brain")
         case .speaking: Image(systemName: "speaker.wave.2.fill")
-        case .paused: Image(systemName: "mic.slash.fill")
+        case .paused: Image(systemName: "hand.tap.fill")
         }
     }
 
@@ -561,7 +670,7 @@ struct ContentView: View {
         case .listening: return .red
         case .thinking: return .anthropicOrange
         case .speaking: return .blue
-        case .paused: return viewModel.manualMode ? .anthropicOrange : .gray
+        case .paused: return .anthropicOrange
         default: return viewModel.isConnected ? .anthropicOrange : .gray
         }
     }
@@ -581,7 +690,7 @@ struct ContentView: View {
         case .thinking: return "ellipsis"
         case .speaking: return "stop.fill"
         case .disconnected: return "wifi.slash"
-        case .paused: return viewModel.manualMode ? "mic" : "mic.slash.fill"
+        case .paused: return "mic"
         default: return "mic"
         }
     }

@@ -33,6 +33,16 @@
         }
       }
     },
+    "A soft pulse in the glasses until Claude answers": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un pulso suave en los lentes hasta que Claude contesta"
+          }
+        }
+      }
+    },
     "Access Token": {
       "localizations": {
         "es": {
@@ -93,16 +103,6 @@
         }
       }
     },
-    "Always listening · tap to turn the mic off": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escuchando siempre · toca para apagar el micrófono"
-          }
-        }
-      }
-    },
     "API Key": {
       "localizations": {
         "es": {
@@ -143,6 +143,16 @@
         }
       }
     },
+    "Auto": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto"
+          }
+        }
+      }
+    },
     "away": {
       "comment": "Connection route: the away host (e.g. Tailscale)",
       "localizations": {
@@ -174,12 +184,42 @@
         }
       }
     },
-    "Camera off · tap the eye or double-press to look": {
+    "Button only": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cámara apagada · toca el ojo o presiona dos veces para ver"
+            "value": "Solo botón"
+          }
+        }
+      }
+    },
+    "Camera": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cámara"
+          }
+        }
+      }
+    },
+    "Camera off · Claude won't look": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cámara apagada · Claude no va a mirar"
+          }
+        }
+      }
+    },
+    "Camera on when you ask · say “what's this?” or double-press": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cámara se prende cuando lo pides · di «¿qué es esto?» o presiona dos veces"
           }
         }
       }
@@ -200,6 +240,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fuente de cámara"
+          }
+        }
+      }
+    },
+    "Camera: always": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cámara: siempre"
+          }
+        }
+      }
+    },
+    "Camera: auto": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cámara: auto"
+          }
+        }
+      }
+    },
+    "Camera: off": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cámara: apagada"
           }
         }
       }
@@ -237,6 +307,16 @@
     "Claude": {
       "shouldTranslate": false
     },
+    "Claude never takes pictures, not even on a double press.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude nunca toma fotos, ni aunque presiones dos veces."
+          }
+        }
+      }
+    },
     "Color": {
       "localizations": {
         "es": {
@@ -263,6 +343,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conectar lentes con Meta AI"
+          }
+        }
+      }
+    },
+    "Connect to this Mac?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Conectar a esta Mac?"
           }
         }
       }
@@ -410,22 +500,42 @@
         }
       }
     },
+    "Every question gets a photo. Faster; uses more battery and the glasses' light stays on.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada pregunta lleva foto. Contesta más rápido, pero gasta más batería y la luz de los lentes queda prendida."
+          }
+        }
+      }
+    },
+    "Every question gets a photo; faster, uses more battery": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada pregunta lleva foto; más rápido, gasta más batería"
+          }
+        }
+      }
+    },
+    "Everything it hears, including other people": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo lo que oye, incluida otra gente"
+          }
+        }
+      }
+    },
     "Failed": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Falló"
-          }
-        }
-      }
-    },
-    "Filming mode": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modo grabación"
           }
         }
       }
@@ -506,6 +616,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "La sesión de los lentes se sigue deteniendo. Apaga y enciende los lentes con el interruptor, revisa el Modo de desarrollador en Meta AI y vuelve a seleccionar Meta Ray-Ban."
+          }
+        }
+      }
+    },
+    "Hey Claude": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oye Claude"
           }
         }
       }
@@ -603,6 +723,16 @@
         }
       }
     },
+    "Listening · tap to send now": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escuchando · toca para enviar ya"
+          }
+        }
+      }
+    },
     "long-lived token": {
       "localizations": {
         "es": {
@@ -612,6 +742,29 @@
           }
         }
       }
+    },
+    "Looks when you ask (“what's this?”, “look”) or double-press, then turns off.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira cuando lo pides («¿qué es esto?», «mira») o presionas dos veces, y luego se apaga."
+          }
+        }
+      }
+    },
+    "Looks when you ask or double-press; saves battery": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira cuando lo pides o presionas dos veces; ahorra batería"
+          }
+        }
+      }
+    },
+    "Mac": {
+      "shouldTranslate": false
     },
     "Mac IP, e.g. 192.168.1.20": {
       "localizations": {
@@ -703,26 +856,6 @@
         }
       }
     },
-    "Mic off": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Micrófono apagado"
-          }
-        }
-      }
-    },
-    "Mic off · tap to turn it on": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Micrófono apagado · toca para encenderlo"
-          }
-        }
-      }
-    },
     "Mic: %@": {
       "localizations": {
         "es": {
@@ -739,6 +872,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nombre del modo"
+          }
+        }
+      }
+    },
+    "Never takes pictures": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nunca toma fotos"
           }
         }
       }
@@ -793,16 +936,6 @@
         }
       }
     },
-    "No vision": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin visión"
-          }
-        }
-      }
-    },
     "Not Connected": {
       "localizations": {
         "es": {
@@ -823,12 +956,42 @@
         }
       }
     },
+    "Nothing until you press the mic or the glasses button": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada hasta que tocas el micrófono o el botón de los lentes"
+          }
+        }
+      }
+    },
+    "Off": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagada"
+          }
+        }
+      }
+    },
     "Once connected, the camera feed from your glasses will appear in VisionClaude": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Ya conectados, el video de la cámara de tus lentes aparecerá en VisionClaude"
+          }
+        }
+      }
+    },
+    "Only what starts with “Hey Claude”, plus the button": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo lo que empieza con «Oye Claude», y el botón"
           }
         }
       }
@@ -892,6 +1055,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Requisitos"
+          }
+        }
+      }
+    },
+    "Press to talk": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presiona para hablar"
           }
         }
       }
@@ -1016,6 +1189,16 @@
         }
       }
     },
+    "Say “Hey Claude”, or tap to talk": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di «Oye Claude» o toca para hablar"
+          }
+        }
+      }
+    },
     "Say “Oye Claude”. For a more natural voice, download an enhanced Spanish voice in Settings → Accessibility → Spoken Content → Voices → Spanish.": {
       "localizations": {
         "es": {
@@ -1065,6 +1248,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inicia sesión con tu cuenta de Meta"
+          }
+        }
+      }
+    },
+    "Sound while thinking": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonido mientras piensa"
           }
         }
       }
@@ -1319,6 +1512,16 @@
         }
       }
     },
+    "Type a message": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribir un mensaje"
+          }
+        }
+      }
+    },
     "Untitled Mode": {
       "localizations": {
         "es": {
@@ -1339,22 +1542,22 @@
         }
       }
     },
-    "Vision": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Visión"
-          }
-        }
-      }
-    },
     "Vision Modes": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Modos de visión"
+          }
+        }
+      }
+    },
+    "VisionClaude will send what you say and what the glasses see to %@:%@. Only accept a code from your own dashboard.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VisionClaude le va a mandar lo que digas y lo que vean los lentes a %1$@:%2$@. Acepta solo un código de tu propio dashboard."
           }
         }
       }
@@ -1379,26 +1582,6 @@
         }
       }
     },
-    "Voice note": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nota de voz"
-          }
-        }
-      }
-    },
-    "Voice note (tap to talk)": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nota de voz (solo al tocar)"
-          }
-        }
-      }
-    },
     "Waiting for wake word": {
       "localizations": {
         "es": {
@@ -1419,12 +1602,12 @@
         }
       }
     },
-    "Wake word or button": {
+    "What Claude saw": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Palabra de activación o botón"
+            "value": "Lo que vio Claude"
           }
         }
       }

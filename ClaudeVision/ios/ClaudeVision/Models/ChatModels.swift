@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 struct ChatRequest: Encodable {
     let text: String
@@ -57,6 +58,8 @@ struct TranscriptMessage: Identifiable {
     let text: String
     let timestamp: Date
     let toolCalls: [ToolCallResult]
+    /// The picture sent with this request, shown as a thumbnail.
+    var photo: UIImage?
 
     enum Role {
         case user

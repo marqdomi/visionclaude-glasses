@@ -17,18 +17,31 @@ struct ClaudeConfig: Codable {
     var homeAssistantURL: String = ""
     /// Try Home Assistant's own command matching before Claude.
     var homeAssistantFirst: Bool = true
-    /// Filming a demo: camera stays on and requests send after a shorter pause.
+    /// Old "Filming mode" (camera always on). Only read to move it to cameraMode "always".
     var filmingMode: Bool = false
+    /// When Claude looks through the glasses:
+    /// "auto": when you ask ("what's this?", "look"), double-press, or follow up right after a picture;
+    ///         the camera turns off 10 s later.
+    /// "always": the camera stays on and every request includes a picture (faster, more battery,
+    ///         the glasses' capture light stays on).
+    /// "off": never, not even on a double press.
+    var cameraMode: String = "auto"
+    var cameraAlways: Bool { cameraMode == "always" }
+    var cameraOff: Bool { cameraMode == "off" }
     /// Send a real photo from the glasses (sharper) instead of a frame of the live video.
     var highQualityPhotos: Bool = true
+    /// A soft looping tone while Claude works on an answer.
+    var thinkingSound: Bool = true
     /// Home Assistant speech engine to speak replies with (e.g. a Fish Audio
     /// voice, "tts.my_voice"). Blank = ElevenLabs if set, else the iPhone voice.
     var homeAssistantVoice: String = ""
     /// "always": every sentence is sent. "wake": only sentences starting with
     /// "Hey Claude" (or the wake word), right after a glasses button press, or as
-    /// a quick follow-up to a reply. "manual": voice-note style, nothing is heard
+    /// a quick follow-up to a reply. "manual" (shown as "Button only"): nothing is heard
     /// until you tap the mic or press the glasses button.
-    var listenMode: String = "always"
+    /// New installs start in "wake": with glasses on, "always" also sends what other
+    /// people and the TV say.
+    var listenMode: String = "wake"
     var wakeWord: String = "Claude"
     /// Spoken language, as a locale: "en-US" or "es-MX". Sets speech recognition,
     /// the iPhone voice, and Home Assistant's language. It doesn't change the app's
@@ -161,9 +174,13 @@ extension ClaudeConfig {
         homeAssistantURL = try c.decodeIfPresent(String.self, forKey: .homeAssistantURL) ?? homeAssistantURL
         homeAssistantFirst = try c.decodeIfPresent(Bool.self, forKey: .homeAssistantFirst) ?? homeAssistantFirst
         filmingMode = try c.decodeIfPresent(Bool.self, forKey: .filmingMode) ?? filmingMode
+        cameraMode = try c.decodeIfPresent(String.self, forKey: .cameraMode) ?? (filmingMode ? "always" : cameraMode)
+        filmingMode = false
         highQualityPhotos = try c.decodeIfPresent(Bool.self, forKey: .highQualityPhotos) ?? highQualityPhotos
+        thinkingSound = try c.decodeIfPresent(Bool.self, forKey: .thinkingSound) ?? thinkingSound
         homeAssistantVoice = try c.decodeIfPresent(String.self, forKey: .homeAssistantVoice) ?? homeAssistantVoice
-        listenMode = try c.decodeIfPresent(String.self, forKey: .listenMode) ?? listenMode
+        // Saved settings from before the default changed keep listening the way they did.
+        listenMode = try c.decodeIfPresent(String.self, forKey: .listenMode) ?? "always"
         wakeWord = try c.decodeIfPresent(String.self, forKey: .wakeWord) ?? wakeWord
         language = try c.decodeIfPresent(String.self, forKey: .language) ?? language
     }

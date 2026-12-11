@@ -10,8 +10,8 @@ enum SessionState: String {
     case listening = "Listening"
     case thinking = "Thinking"
     case speaking = "Speaking"
-    /// Mic paused from the main screen, or voice-note mode waiting for a tap.
-    case paused = "Mic off"
+    /// "Button only" listening, waiting for the mic or glasses button.
+    case paused = "Press to talk"
 
     /// Shown in the state pill, in the iPhone's language.
     var label: String {
@@ -22,7 +22,7 @@ enum SessionState: String {
         case .listening: return String(localized: "Listening")
         case .thinking: return String(localized: "Thinking")
         case .speaking: return String(localized: "Speaking")
-        case .paused: return String(localized: "Mic off")
+        case .paused: return String(localized: "Press to talk")
         }
     }
 }
@@ -52,7 +52,8 @@ class SessionViewModel: ObservableObject {
                 if speechManager.isListening { startListening() }
             }
             if oldValue.listenMode != config.listenMode { listenModeChanged() }
-            applyFilmingMode()
+            if oldValue.cameraMode != config.cameraMode { cameraModeChanged() }
+            applyCameraSettings()
             config.save()
         }
     }
@@ -70,18 +71,8 @@ class SessionViewModel: ObservableObject {
     @Published var glassesCameraOn = false
     /// The next request was started with a double press, so it should include what the glasses see.
     private var lookRequested = false
-    /// Vision on (eye button on the main screen): the glasses camera stays on and
-    /// every request includes what they see.
-    @Published var visionOn = false {
-        didSet {
-            guard visionOn != oldValue else { return }
-            print("[Session] Vision \(visionOn ? "on" : "off")")
-            applyFilmingMode()
-        }
-    }
-    /// Mic paused from the main screen (always / wake-word modes). The glasses
-    /// button still works while paused.
-    @Published var micMuted = false
+    /// The picture just sent to Claude, shown over the live preview for a moment.
+    @Published var photoFlash: UIImage?
     /// When a request last included a picture. A follow-up shortly after, with the
     /// camera still on ("there, now you can see it"), gets a picture too.
     private var lastLookAt: Date?
@@ -144,6 +135,47 @@ class SessionViewModel: ObservableObject {
         bridge.$mode
             .receive(on: RunLoop.main)
             .assign(to: &$connectionMode)
+
+        // Thinking sound: starts just after the "sent" taps, stops when the answer
+        // arrives (or the request is dropped).
+        $isProcessing
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] processing in
+                guard let self else { return }
+                if !processing { self.speechManager.stopThinkingSound(); return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
+                    guard let self, self.isProcessing, self.config.thinkingSound,
+                          !self.speechManager.isSpeaking else { return }
+                    self.speechManager.startThinkingSound()
+                }
+            }
+            .store(in: &cancellables)
+
+        // Set up from the dashboard's QR (claudevision://setup?host=…&port=…&token=…).
+        NotificationCenter.default.publisher(for: .visionClaudeSetupLink)
+            .compactMap { $0.object as? SetupLink }
+            .receive(on: RunLoop.main)
+            .sink { [weak self] link in
+                // Any web page or message can open this link, so ask before switching servers.
+                print("[Session] Setup link received: host \(link.host), port \(link.port); asking to confirm")
+                self?.pendingSetup = link
+            }
+            .store(in: &cancellables)
+    }
+
+    /// A setup QR/link waiting for the user to confirm it on screen.
+    @Published var pendingSetup: SetupLink?
+
+    func applyPendingSetup() {
+        guard let link = pendingSetup else { return }
+        pendingSetup = nil
+        print("[Session] Setup link applied: host \(link.host), port \(link.port)")
+        config.gatewayHost = link.host
+        config.gatewayPort = link.port
+        config.channelToken = link.token
+        disconnect()
+        Task { await connect() }
     }
 
     // MARK: - Bridge Callbacks
@@ -366,46 +398,26 @@ class SessionViewModel: ObservableObject {
     private static let buttonWindow: TimeInterval = 10
 
     private var wakeMode: Bool { config.listenMode == "wake" }
-    /// Voice-note mode: nothing is recognized until the mic or glasses button is pressed.
+    /// "Button only": nothing is recognized until the mic or glasses button is pressed.
     var manualMode: Bool { config.listenMode == "manual" }
-    /// Recognition runs only after a button press (voice-note mode, or mic paused).
-    private var buttonOnly: Bool { manualMode || micMuted }
+    private var buttonOnly: Bool { manualMode }
 
-    /// Main-screen mic button.
-    /// - Voice note: tap to talk, tap again to send now (or it sends after a pause).
-    /// - Always / wake word: tap to pause the mic, tap again to turn it back on.
+    /// Main-screen mic button. It means "talk" in every listening mode:
+    /// tap, talk, tap again to send now (or it sends after a pause). With nothing said yet,
+    /// the second tap cancels. While Claude speaks, the screen interrupts instead.
     func micButtonTapped() {
         guard isConnected else { return }
-        if manualMode {
-            if armed && speechManager.isListening {
-                if !speechManager.finishNow() { disarm(tone: true) }
-            } else {
-                talkPressed("screen")
-            }
-            return
+        let hearingRequest = speechManager.isListening && (armed || config.listenMode == "always")
+        if hearingRequest {
+            if speechManager.finishNow() { return }
+            if armed { disarm(tone: true); return }
         }
-        micMuted.toggle()
-        print("[Session] Mic \(micMuted ? "paused" : "on") from the main screen")
-        if micMuted {
-            armTimer?.invalidate()
-            armed = false
-            speechManager.stopListening()
-            state = .paused
-        } else {
-            speechManager.playEarcon(up: true)
-            startListening()
-        }
-    }
-
-    /// Main-screen chip: switch between always listening and voice-note mode.
-    func toggleVoiceNoteMode() {
-        config.listenMode = manualMode ? "always" : "manual"
+        talkPressed("screen")
     }
 
     private func listenModeChanged() {
         armTimer?.invalidate()
         armed = false
-        micMuted = false
         guard isConnected else { return }
         if manualMode {
             speechManager.stopListening()
@@ -487,6 +499,12 @@ class SessionViewModel: ObservableObject {
     /// Double press: turn the camera on and listen. The camera warms up while you talk.
     func lookPressed(_ source: String) {
         guard isConnected else { return }
+        if config.cameraOff {
+            // Camera off means never, so a double press is just a press.
+            print("[Session] Look pressed (\(source)) with the camera off; listening only")
+            talkPressed(source)
+            return
+        }
         print("[Session] Look pressed (\(source))")
         lookRequested = true
         Task { await rayBanManager.startCamera() }
@@ -582,11 +600,20 @@ class SessionViewModel: ObservableObject {
         }
     }
 
-    /// Filming mode keeps the glasses camera on and sends after ~1 s of quiet instead of the usual pause.
-    func applyFilmingMode() {
-        speechManager.setPauseThreshold(config.filmingMode ? min(config.speechPauseThreshold, 1.0) : config.speechPauseThreshold)
-        rayBanManager.keepCameraOn = config.filmingMode || visionOn
+    /// Camera "always" keeps the glasses camera on; photo quality and the send pause follow Settings.
+    func applyCameraSettings() {
+        speechManager.setPauseThreshold(config.speechPauseThreshold)
+        rayBanManager.keepCameraOn = config.cameraAlways
         rayBanManager.highQualityPhotos = config.highQualityPhotos
+    }
+
+    private func cameraModeChanged() {
+        print("[Session] Camera mode: \(config.cameraMode)")
+        lookRequested = false
+        if config.cameraOff {
+            lastLookAt = nil
+            rayBanManager.stopCamera()
+        }
     }
 
     private func setupBindings() {
@@ -610,7 +637,7 @@ class SessionViewModel: ObservableObject {
         speechManager.$transcribedText
             .receive(on: RunLoop.main)
             .sink { [weak self] partial in
-                guard let self, !self.rayBanManager.cameraOn, !partial.isEmpty,
+                guard let self, !self.config.cameraOff, !self.rayBanManager.cameraOn, !partial.isEmpty,
                       HomeAssistantClient.pointsAtSomething(partial) else { return }
                 let addressed = !self.wakeMode || self.armed
                     || Self.stripWakeWord(partial, word: self.config.wakeWord) != nil
@@ -656,7 +683,7 @@ class SessionViewModel: ObservableObject {
             Task { @MainActor in self?.talkPressed(source) }
         }
 
-        applyFilmingMode()
+        applyCameraSettings()
 
         NotificationCenter.default.publisher(for: .audioInterruptionBegan)
             .sink { [weak self] _ in
@@ -692,7 +719,8 @@ class SessionViewModel: ObservableObject {
             self.startListening()
         }
 
-        transcript.append(TranscriptMessage(role: .user, text: text))
+        let userMessage = TranscriptMessage(role: .user, text: text)
+        transcript.append(userMessage)
         currentTranscription = ""
         state = .thinking
         errorMessage = nil
@@ -701,7 +729,8 @@ class SessionViewModel: ObservableObject {
         // ("there, now you can see it").
         let recentLook = lastLookAt.map { Date().timeIntervalSince($0) < Self.lookFollowUpWindow } ?? false
         let followUpLook = recentLook && rayBanManager.cameraOn
-        let wantsLook = lookRequested || visionOn || followUpLook || HomeAssistantClient.pointsAtSomething(text)
+        let wantsLook = !config.cameraOff
+            && (lookRequested || config.cameraAlways || followUpLook || HomeAssistantClient.pointsAtSomething(text))
         lookRequested = false
         if wantsLook { lastLookAt = Date() }
 
@@ -738,6 +767,7 @@ class SessionViewModel: ObservableObject {
             image = wantsLook ? await rayBanManager.captureFrame() : nil
             source = "rayban"
         }
+        if let image { showSentPhoto(image, for: userMessage.id) }
 
         if bridge.mode == .channel {
             // Channel mode: send via WebSocket or HTTP upload
@@ -773,6 +803,16 @@ class SessionViewModel: ObservableObject {
                 state = .idle
             }
             isProcessing = false
+        }
+    }
+
+    /// Show what Claude was sent: a thumbnail on the request, and briefly over the live preview.
+    private func showSentPhoto(_ data: Data, for messageId: UUID) {
+        guard let photo = UIImage(data: data) else { return }
+        if let i = transcript.firstIndex(where: { $0.id == messageId }) { transcript[i].photo = photo }
+        photoFlash = photo
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in
+            if self?.photoFlash === photo { self?.photoFlash = nil }
         }
     }
 
