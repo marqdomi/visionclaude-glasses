@@ -45,6 +45,7 @@ class SessionViewModel: ObservableObject {
                 voiceId: config.elevenLabsVoiceId
             )
             speechManager.setVoice(config.elevenLabsVoiceId)
+            speechManager.setRate(config.speechRate)
             speechManager.configureHomeAssistantVoice(baseURL: config.homeAssistantBaseURL, engineId: config.homeAssistantVoice)
             if speechManager.language != config.language {
                 speechManager.setLanguage(config.language)
@@ -107,6 +108,7 @@ class SessionViewModel: ObservableObject {
         )
         speechManager.configureHomeAssistantVoice(baseURL: config.homeAssistantBaseURL, engineId: config.homeAssistantVoice)
         speechManager.setLanguage(config.language)
+        speechManager.setRate(config.speechRate)
 
         // Forward Ray-Ban frames for SwiftUI reactivity
         rayBanManager.$latestImage
@@ -166,6 +168,14 @@ class SessionViewModel: ObservableObject {
 
     /// A setup QR/link waiting for the user to confirm it on screen.
     @Published var pendingSetup: SetupLink?
+
+    /// Says a short sample with the current voice and speed (from Settings).
+    func previewVoice() {
+        speechManager.stopSpeaking()
+        speechManager.speak(config.isSpanish
+            ? "Así sueno cuando te contesto."
+            : "This is how I sound when I answer.")
+    }
 
     func applyPendingSetup() {
         guard let link = pendingSetup else { return }

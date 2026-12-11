@@ -32,6 +32,8 @@ struct ClaudeConfig: Codable {
     var highQualityPhotos: Bool = true
     /// A soft looping tone while Claude works on an answer.
     var thinkingSound: Bool = true
+    /// How fast replies are spoken: 1.0 = normal, 0.7 slower, up to 1.5 faster.
+    var speechRate: Double = 1.0
     /// Home Assistant speech engine to speak replies with (e.g. a Fish Audio
     /// voice, "tts.my_voice"). Blank = ElevenLabs if set, else the iPhone voice.
     var homeAssistantVoice: String = ""
@@ -178,6 +180,7 @@ extension ClaudeConfig {
         filmingMode = false
         highQualityPhotos = try c.decodeIfPresent(Bool.self, forKey: .highQualityPhotos) ?? highQualityPhotos
         thinkingSound = try c.decodeIfPresent(Bool.self, forKey: .thinkingSound) ?? thinkingSound
+        speechRate = try c.decodeIfPresent(Double.self, forKey: .speechRate) ?? speechRate
         homeAssistantVoice = try c.decodeIfPresent(String.self, forKey: .homeAssistantVoice) ?? homeAssistantVoice
         // Saved settings from before the default changed keep listening the way they did.
         listenMode = try c.decodeIfPresent(String.self, forKey: .listenMode) ?? "always"

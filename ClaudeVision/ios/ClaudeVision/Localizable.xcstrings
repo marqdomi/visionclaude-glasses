@@ -936,6 +936,16 @@
         }
       }
     },
+    "Normal": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        }
+      }
+    },
     "Not Connected": {
       "localizations": {
         "es": {
@@ -1278,6 +1288,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hablando"
+          }
+        }
+      }
+    },
+    "Speaking Speed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidad de voz"
           }
         }
       }

@@ -86,6 +86,8 @@ class AudioDataPlayer: NSObject, AVAudioPlayerDelegate {
     static let shared = AudioDataPlayer()
     private var player: AVAudioPlayer?
     private var completion: (() -> Void)?
+    /// Playback speed (1.0 = normal); pitch is kept.
+    var rate: Float = 1.0
 
     func play(data: Data, completion: @escaping () -> Void) {
         self.completion = completion
@@ -101,6 +103,8 @@ class AudioDataPlayer: NSObject, AVAudioPlayerDelegate {
 
             player = try AVAudioPlayer(data: data)
             player?.delegate = self
+            player?.enableRate = true
+            player?.rate = rate
             player?.play()
         } catch {
             print("[AudioPlayer] Error: \(error)")
@@ -197,6 +201,22 @@ class SpeechManager: NSObject, ObservableObject {
         speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: id))
         let onDevice = speechRecognizer?.supportsOnDeviceRecognition == true
         print("[Speech] Language: \(id) (recognizer \(speechRecognizer == nil ? "unavailable" : onDevice ? "on-device" : "server"))")
+    }
+
+    /// Speaking speed for every voice (iPhone, ElevenLabs, Home Assistant). 1.0 = normal.
+    private(set) var speechRate: Double = 1.0
+    func setRate(_ rate: Double) {
+        speechRate = min(max(rate, 0.5), 2.0)
+        AudioDataPlayer.shared.rate = Float(speechRate)
+        wavStream.rate = Float(speechRate)
+    }
+
+    /// AVSpeechUtterance's rate isn't linear: 0.5 is normal and small steps above it
+    /// speed up a lot, so faster settings climb more gently than slower ones.
+    static func appleRate(for multiplier: Double) -> Float {
+        let base = Double(AVSpeechUtteranceDefaultSpeechRate)
+        let r = multiplier <= 1 ? base * multiplier : base + (multiplier - 1) * 0.3
+        return Float(min(max(r, Double(AVSpeechUtteranceMinimumSpeechRate)), Double(AVSpeechUtteranceMaximumSpeechRate)))
     }
 
     func setVoice(_ voiceId: String) {
@@ -593,7 +613,7 @@ class SpeechManager: NSObject, ObservableObject {
     private func speakWithApple(_ text: String) {
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = Self.bestVoice(for: language)
-        utterance.rate = AVSpeechUtteranceDefaultSpeechRate
+        utterance.rate = Self.appleRate(for: speechRate)
 
         appleSynthesizer.speak(utterance)
     }
@@ -640,6 +660,8 @@ extension SpeechManager: AVSpeechSynthesizerDelegate {
 final class WAVStreamPlayer {
     private var engine: AVAudioEngine?
     private var node: AVAudioPlayerNode?
+    /// Playback speed (1.0 = normal); pitch is kept.
+    var rate: Float = 1.0
     private var task: Task<Void, Error>?
     private(set) var didStartAudio = false
     private let lock = NSLock()
@@ -691,7 +713,15 @@ final class WAVStreamPlayer {
             let e = AVAudioEngine()
             let n = AVAudioPlayerNode()
             e.attach(n)
-            e.connect(n, to: e.mainMixerNode, format: f)
+            if abs(rate - 1) > 0.01 {
+                let speed = AVAudioUnitTimePitch()
+                speed.rate = rate
+                e.attach(speed)
+                e.connect(n, to: speed, format: f)
+                e.connect(speed, to: e.mainMixerNode, format: f)
+            } else {
+                e.connect(n, to: e.mainMixerNode, format: f)
+            }
             try e.start()
             n.play()
             engine = e; node = n; format = f

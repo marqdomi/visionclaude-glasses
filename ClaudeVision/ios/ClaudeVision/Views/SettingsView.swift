@@ -9,6 +9,7 @@ struct SettingsView: View {
     @ObservedObject var modeManager: ModeManager
     let onConnect: () -> Void
     let onConnectGlasses: () -> Void
+    var onPreviewVoice: (() -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     @State private var testResult: String?
     @State private var isTesting = false
@@ -635,6 +636,34 @@ struct SettingsView: View {
                 }
                 Slider(value: $config.speechPauseThreshold, in: 0.5...3.0, step: 0.5)
                     .tint(accentColor)
+            }
+
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 14) {
+                    settingIcon("gauge.with.dots.needle.67percent", color: .green)
+                    Text("Speaking Speed")
+                    Spacer()
+                    Group {
+                        if abs(config.speechRate - 1) < 0.05 {
+                            Text("Normal")
+                        } else {
+                            Text(verbatim: config.speechRate.formatted(.number.precision(.fractionLength(1))) + "×")
+                        }
+                    }
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                }
+                Slider(value: $config.speechRate, in: 0.7...1.5, step: 0.1) {
+                    Text("Speaking Speed")
+                } minimumValueLabel: {
+                    Image(systemName: "tortoise").foregroundStyle(.secondary)
+                } maximumValueLabel: {
+                    Image(systemName: "hare").foregroundStyle(.secondary)
+                } onEditingChanged: { editing in
+                    // Let go of the slider to hear the new speed.
+                    if !editing { onPreviewVoice?() }
+                }
+                .tint(accentColor)
             }
 
             HStack(spacing: 14) {
