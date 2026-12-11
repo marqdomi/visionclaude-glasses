@@ -1,5 +1,7 @@
 # VisionClaude — Glasses Edition
 
+**English** · [Español](README.es.md)
+
 **Talk to Claude through your Meta Ray-Ban glasses. Claude sees what you see and answers in your ear.**
 
 The glasses' camera and mic go to an iPhone app, the iPhone sends them to a live **Claude Code** session on your Mac, and Claude's reply plays back through the glasses' speakers. Because it's your own Claude Code session, Claude has every MCP tool and skill you've set up.
@@ -11,9 +13,21 @@ Glasses ──Bluetooth──▶ iPhone app ──home Wi-Fi──▶ Claude Cod
      └─────────────── spoken reply ◀──────────────────────┘
 ```
 
+This fork of [nathanbolda/visionclaude-glasses](https://github.com/nathanbolda/visionclaude-glasses) adds **Spanish** (speech, voice and app) plus a few usability and image-quality improvements; see [What this fork adds](#what-this-fork-adds). Upstream description follows.
+
 This is a fixed and updated version of [VisionClaude](https://github.com/mrdulasolutions/visionclaude) by [@mrdulasolutions](https://github.com/mrdulasolutions) (MIT). The original no longer builds against Meta's current glasses SDK, so the glasses code was rewritten and a lot of bugs were fixed along the way. Tested end to end on **Ray-Ban Meta Gen 2** (no display).
 
 ---
+
+## What this fork adds
+
+- **Spanish end to end.** A Language setting (English / Español (México)): speech recognition in `es-MX`, a Spanish iPhone voice, and Claude replies in the language you speak.
+- **Bilingual app.** The UI follows the iPhone's language (English or Spanish).
+- **"Oye Claude"** and common Spanish mishearings of the wake word; Spanish pointing words ("esto", "mira", "¿qué ves?", "esa lámpara", "ahí") turn the camera on.
+- **High-quality photos.** Instead of a frame of the live video (504×896 over Bluetooth, soft), the app asks the glasses for a real still photo, like the capture button takes, and falls back to a video frame if it's slow. Claude reads logos and small text much better.
+- **Main-screen controls:** Always / Voice note toggle (voice note: tap the mic to talk, tap again to send), a mic button that really turns the mic off, and a Vision (eye) button that keeps the camera on so every request includes a picture.
+- **Follow-ups keep the picture:** right after a picture, with the camera still on, the next request ("there, now you can see it") gets one too.
+- **Scripts:** `setup.sh` and `start.sh` speak English or Spanish (your Mac's language), and `start.sh` finds `claude` in `~/.local/bin` even when it isn't on your PATH.
 
 ## What's fixed in this version
 
@@ -43,6 +57,7 @@ This is a fixed and updated version of [VisionClaude](https://github.com/mrdulas
 | **Mac** | Xcode **26.4 or later** (needs macOS 26.2+). Homebrew. |
 | **Claude Code** | Installed and signed in: [claude.com/claude-code](https://claude.com/claude-code) |
 | **iPhone** | iOS 17.2+, plus a USB cable that carries data (not charge-only) |
+| **Meta account** | A **verified developer account** at [wearables.developer.meta.com](https://wearables.developer.meta.com/) (required since December 9, 2026). See step 3. |
 | **Glasses** | Ray-Ban Meta (Gen 1 or Gen 2), Ray-Ban Meta Optics, Oakley Meta HSTN or Vanguard, or Meta Ray-Ban Display. Glasses firmware **V130+**, Meta AI app **V292+** (Meta's minimums for SDK 1.1). Only Gen 2 has been tested. |
 | **Apple ID** | A free one works. See [Free vs paid Apple account](#free-vs-paid-apple-account). |
 
@@ -55,7 +70,7 @@ This is a fixed and updated version of [VisionClaude](https://github.com/mrdulas
 ### 1. Mac
 
 ```bash
-git clone https://github.com/nathanbolda/visionclaude-glasses.git
+git clone https://github.com/marqdomi/visionclaude-glasses.git
 cd visionclaude-glasses
 ./setup.sh
 ```
@@ -76,8 +91,9 @@ Your answers go in `ClaudeVision/ios/Config/Local.xcconfig`, which never gets co
 
 ### 3. Meta AI app and glasses
 
-1. In Meta AI: **Settings → App Info → tap the app version 5 times**, then turn on **Developer Mode** for your glasses.
-2. Power-cycle the glasses with the **power switch**: off, wait 5 seconds, on.
+1. At [wearables.developer.meta.com](https://wearables.developer.meta.com/) (easiest with the same email as the Meta account in your Meta AI app): **Team → Verification → Verify my identity** (government ID + selfie, usually minutes). Then **Team → Members → Connect** on your row, enter your glasses' Meta account email, **Get link → Open link** and accept. No project is needed (the app uses `MetaAppID` = `0`).
+2. In Meta AI: **Settings → App Info → tap the app version 5 times**, then turn on **Developer Mode** for your glasses.
+3. Power-cycle the glasses with the **power switch**: off, wait 5 seconds, on.
 
 > **Heads-up:** starting December 9, 2026, Meta requires a verified developer account (business or ID verification at [wearables.developer.meta.com](https://wearables.developer.meta.com/)) and a designated test account before Developer Mode can be used.
 
@@ -189,6 +205,9 @@ The session runs Claude Sonnet for speed (`--model sonnet` in `run.sh`). It uses
 | **Press** the glasses' capture button | Rising chime, then it listens. Talk, then pause. Sends without the camera. |
 | **Double-press** it | Same, but the camera turns on and Claude gets a picture of what you're looking at. |
 | Say **"Hey Claude, …"** | Only in **Listen → Wake word or button** mode (Settings → Voice & Speech). Pick any wake word there. |
+| **Always / Voice note** button | Switch between listening all the time and listening only when you tap the mic. |
+| **Mic** button | Voice note: tap, talk, tap again to send. Always: turns the mic off and on. While Claude talks, interrupts it. |
+| **Eye (Vision)** button | Keeps the glasses camera on; every request includes a picture. |
 | Two quick taps | Your request was sent; the answer is on its way. |
 | Falling chime | It stopped listening; nothing was sent. |
 
@@ -222,6 +241,9 @@ Apple only grants the Hotspot and Wi-Fi Info capabilities that Meta's SDK uses f
 
 | Problem | Fix |
 |---|---|
+| `claude: No such file or directory` from `start.sh` | This fork also looks in `~/.local/bin`. If it still fails, add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zprofile` and open a new terminal. |
+| Speech is transcribed but **Claude never answers** | Claude Code dropped the channel (seen after switching to the fullscreen renderer or reconnecting with `/mcp`; its MCP log says "Channel notifications skipped"). `/exit` and run `./start.sh` again. |
+| Homebrew says Xcode is outdated | Update Xcode from the App Store (on macOS 27 Homebrew wants Xcode 27), then re-run `./setup.sh`. |
 | "Device unavailable" / "session keeps stopping" | Turn the glasses off and on **with the power switch**, then reselect Meta Ray-Ban. |
 | Registration fails | Check Developer Mode is still on in Meta AI (updates can turn it off). Meta AI keeps only one Developer Mode app at a time. |
 | Stuck on "Connecting…" to the Mac | Host must be your Mac's IP, not `localhost`. Same Wi-Fi network. Allow Local Network for VisionClaude (iPhone Settings → Privacy → Local Network). Allow bun in the macOS firewall. |
