@@ -25,7 +25,11 @@ This is a fixed and updated version of [VisionClaude](https://github.com/mrdulas
 - **Bilingual app.** The UI follows the iPhone's language (English or Spanish).
 - **"Oye Claude"** and common Spanish mishearings of the wake word; Spanish pointing words ("esto", "mira", "¿qué ves?", "esa lámpara", "ahí") turn the camera on.
 - **High-quality photos.** Instead of a frame of the live video (504×896 over Bluetooth, soft), the app asks the glasses for a real still photo, like the capture button takes, and falls back to a video frame if it's slow. Claude reads logos and small text much better.
-- **Main-screen controls:** Always / Voice note toggle (voice note: tap the mic to talk, tap again to send), a mic button that really turns the mic off, and a Vision (eye) button that keeps the camera on so every request includes a picture.
+- **Main-screen controls:** Listen (Hey Claude, the default for new installs / Always / Button only), a mic button that always means "talk" (tap, talk, tap again to send), and Camera (Auto / Always / Off).
+- **See what Claude saw:** the sharp photo shows briefly over the live preview and stays as a thumbnail in the conversation.
+- **Thinking sound:** a soft pulse in the glasses while Claude works on the answer.
+- **QR setup:** scan the dashboard's QR with the iPhone Camera app instead of typing Host, Port and Token.
+- **Faster by default:** `start.sh` runs Sonnet at medium effort; in a test with real glasses photos it answered in about 4 s, against 6 s for Haiku and 8 s for Opus (override with `--model`/`--effort` or `VC_MODEL`/`VC_EFFORT`).
 - **Follow-ups keep the picture:** right after a picture, with the camera still on, the next request ("there, now you can see it") gets one too.
 - **Scripts:** `setup.sh` and `start.sh` speak English or Spanish (your Mac's language), and `start.sh` finds `claude` in `~/.local/bin` even when it isn't on your PATH.
 
@@ -100,12 +104,16 @@ Your answers go in `ClaudeVision/ios/Config/Local.xcconfig`, which never gets co
 ### 4. Connect
 
 1. On the Mac, run **`./start.sh`**. Accept Claude Code's development-channel prompt, and if macOS asks, allow **bun** to accept incoming connections. The dashboard opens at **http://localhost:18790** and shows your Mac's IP and token.
-2. In the app's **Settings**, enter:
+2. **Quickest:** on the dashboard, click **Reveal QR** and scan the code with the iPhone's **Camera** app, then tap the banner that appears. VisionClaude opens, fills in Host, Port and Token, and connects. Allow **Local Network** access when asked. You should get a green dot.
+
+   **Or by hand:** in the app's **Settings**, enter:
    - **Host:** your Mac's IP
    - **Port:** `18790`
    - **Channel Token:** from the dashboard
    
    Tap **Connect** and allow **Local Network** access. You should get a green dot.
+
+   The QR contains your token, so it only appears on the Mac itself (at `localhost`). Don't share a screenshot of it.
 3. Tap **Connect Glasses via Meta AI** and approve in Meta AI.
 4. Wear the glasses with the arms unfolded. The first time Claude needs the camera, Meta AI asks for camera permission.
 
@@ -205,9 +213,10 @@ The session runs Claude Sonnet for speed (`--model sonnet` in `run.sh`). It uses
 | **Press** the glasses' capture button | Rising chime, then it listens. Talk, then pause. Sends without the camera. |
 | **Double-press** it | Same, but the camera turns on and Claude gets a picture of what you're looking at. |
 | Say **"Hey Claude, …"** | Only in **Listen → Wake word or button** mode (Settings → Voice & Speech). Pick any wake word there. |
-| **Always / Voice note** button | Switch between listening all the time and listening only when you tap the mic. |
-| **Mic** button | Voice note: tap, talk, tap again to send. Always: turns the mic off and on. While Claude talks, interrupts it. |
-| **Eye (Vision)** button | Keeps the glasses camera on; every request includes a picture. |
+| **Listen** button (left) | Hey Claude: only what starts with "Hey Claude", plus the button. Always: everything it hears, other people included. Button only: nothing until you tap the mic or press the glasses button. |
+| **Mic** button | Tap, talk, tap again to send now. While Claude talks, interrupts it. |
+| **Camera** button (right) | Auto: looks when you ask or double-press, then turns off. Always: every request gets a photo; faster, but more battery and the capture light stays on. Off: never takes pictures. |
+| Soft pulse | Claude is thinking (turn it off in Settings → Sound while thinking). |
 | Two quick taps | Your request was sent; the answer is on its way. |
 | Falling chime | It stopped listening; nothing was sent. |
 
@@ -272,7 +281,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for details.
 
 ## Security notes
 
-- The channel server listens on your local network so the phone can reach it. Every endpoint except `/health` and `/local-ip` needs the token, which is stored at `~/.claude/channels/visionclaude/.channel-token` (owner-only).
+- The channel server listens on your local network so the phone can reach it. Every endpoint except `/health` and `/local-ip` needs the token, which is stored at `~/.claude/channels/visionclaude/.channel-token` (owner-only). The dashboard's token and setup QR (`/token`, `/setup-qr.svg`) are only served to the Mac itself.
 - `start.sh` runs with normal approval prompts. Running Claude Code with permission checks bypassed would let anyone who has your token (or can talk near your glasses) act on your Mac without asking. Not recommended.
 
 ## License and credits

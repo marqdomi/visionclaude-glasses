@@ -23,6 +23,13 @@ else
   echo "Claude Code drops the channel and stops answering the glasses (if that happens, /exit and run ./start.sh again)."
 fi
 
+# Spoken replies need speed more than depth: default to Sonnet at medium effort (in a test with real glasses photos it answered as fast as low effort, and read small text better).
+# Override per run (./start.sh --model opus --effort high) or with
+# VC_MODEL / VC_EFFORT in your shell.
+EXTRA=()
+[[ " $* " == *" --model "* || " $* " == *" --model="* ]] || EXTRA+=(--model "${VC_MODEL:-sonnet}")
+[[ " $* " == *" --effort "* || " $* " == *" --effort="* ]] || EXTRA+=(--effort "${VC_EFFORT:-medium}")
+
 # caffeinate -i keeps the Mac from idle-sleeping while the session runs, so the
 # glasses can still reach it when you're away from home (it stops when you quit).
-exec caffeinate -i "$CLAUDE_BIN" --dangerously-load-development-channels "server:visionclaude" "$@"
+exec caffeinate -i "$CLAUDE_BIN" --dangerously-load-development-channels "server:visionclaude" "${EXTRA[@]}" "$@"

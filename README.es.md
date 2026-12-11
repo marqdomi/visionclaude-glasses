@@ -25,9 +25,13 @@ Este repositorio es un fork de [visionclaude-glasses](https://github.com/nathanb
 - **Palabras en español para la cámara.** «¿Qué es esto?», «mira», «¿qué ves?», «esa lámpara», «ahí»… prenden la cámara solas.
 - **Fotos en alta calidad.** En lugar de un cuadro del video en vivo (504×896 por Bluetooth, borroso), la app le pide a los lentes una foto de verdad, como la del botón de captura. Claude lee logotipos y textos mucho mejor. Si la foto tarda, usa el cuadro del video.
 - **Controles en la pantalla principal:**
-  - **Siempre / Nota de voz:** en «Nota de voz» no escucha nada hasta que tocas el micrófono (tocas, hablas y tocas otra vez para enviar).
-  - **Micrófono:** en «Siempre», un toque lo apaga de verdad y otro lo prende.
-  - **Visión (ojo):** deja la cámara prendida y cada pregunta lleva foto.
+  - **Escucha:** «Oye Claude» (de fábrica), «Siempre» o «Solo botón».
+  - **Micrófono:** siempre significa «hablar»: tocas, hablas y tocas otra vez para enviar.
+  - **Cámara:** «Auto» (mira cuando lo pides o presionas dos veces), «Siempre» (cada pregunta lleva foto) o «Apagada».
+- **Ves lo que vio Claude.** La foto nítida aparece un momento sobre la vista previa y queda como miniatura en la conversación.
+- **Sonido mientras piensa.** Un pulso suave en los lentes mientras Claude prepara la respuesta.
+- **Configuración con QR.** Escaneas el código del dashboard con la cámara del iPhone y la app queda conectada.
+- **Más rápido.** `start.sh` usa Sonnet con esfuerzo medio de fábrica: en una prueba con fotos reales de los lentes contestó en unos 4 segundos, contra 6 de Haiku y 8 de Opus.
 - **Seguimientos con foto.** Si acabas de mandar una foto y la cámara sigue prendida, la siguiente pregunta («ahí, ya lo puedes ver») también lleva foto.
 - **Scripts en español.** `setup.sh` y `start.sh` hablan tu idioma, y `start.sh` encuentra `claude` aunque no esté en tu PATH.
 
@@ -92,12 +96,16 @@ Desde el 9 de diciembre de 2026, Meta solo deja usar el Developer Mode con una c
    - Acepta el aviso de **development channel** («I am using this for local development»).
    - Si macOS pregunta, permite que **bun** reciba conexiones entrantes.
    - El dashboard abre en **http://localhost:18790** y muestra la IP de tu Mac y el token.
-2. En **Settings** de la app escribe:
+2. **Lo más rápido:** en el dashboard haz clic en **Reveal QR**, escanea el código con la app **Cámara** del iPhone y toca el aviso que aparece. Se abre VisionClaude, llena Host, Port y Token, y se conecta. Cuando te lo pida, permite el acceso a la **red local**. Debe salir un punto verde.
+
+   **O a mano:** en **Settings** de la app escribe:
    - **Host:** la IP de tu Mac
    - **Port:** `18790`
    - **Channel Token:** el del dashboard («Copy Token»; si tu iPhone y tu Mac usan el mismo Apple ID, se pega solo con el portapapeles universal)
 
    Toca **Connect** y permite el acceso a la **red local**. Debe salir un punto verde.
+
+   El QR lleva tu token, por eso solo aparece en la propia Mac (en `localhost`). No compartas capturas de pantalla donde se vea.
 3. Toca **Connect Glasses via Meta AI** y aprueba en Meta AI.
 4. **Settings → Voice & Speech → Language → Español (México)** (sale así de fábrica si tu iPhone está en español).
 5. Ponte los lentes con las patas abiertas. La primera vez que Claude use la cámara, Meta AI te pide permiso.
@@ -115,9 +123,10 @@ Ahora mira algo y di *«¿Qué estoy viendo?»*.
 | **Presiona** el botón de captura de los lentes | Suena un tono que sube y empieza a escuchar. Habla y haz una pausa. Se envía sin cámara. |
 | **Presiona dos veces** | Igual, pero con foto de lo que estás viendo. |
 | Di **«Oye Claude, …»** | Solo en el modo **Wake word or button** (Settings → Voice & Speech). |
-| Botón **Siempre / Nota de voz** | Cambia entre escuchar todo el tiempo y escuchar solo cuando tocas el micrófono. |
-| Botón **micrófono** | En «Nota de voz»: toca, habla y toca otra vez para enviar. En «Siempre»: apaga o prende el micrófono. Mientras Claude habla, lo interrumpe. |
-| Botón **ojo (Visión)** | La cámara se queda prendida y cada pregunta lleva foto. |
+| Botón **Escucha** (izquierda) | «Oye Claude»: solo lo que empieza con «Oye Claude», y el botón. «Siempre»: todo lo que oye, incluida otra gente. «Solo botón»: nada hasta que tocas el micrófono o el botón de los lentes. |
+| Botón **micrófono** | Toca, habla y toca otra vez para enviar ya. Mientras Claude habla, lo interrumpe. |
+| Botón **Cámara** (derecha) | «Auto»: mira cuando lo pides o presionas dos veces, y se apaga sola. «Siempre»: cada pregunta lleva foto; contesta más rápido, pero gasta más batería y la luz de los lentes queda prendida. «Apagada»: nunca toma fotos. |
+| Pulso suave | Claude está pensando (se apaga en Settings → Sonido mientras piensa). |
 | Dos toques cortos (sonido) | Tu pregunta se envió; la respuesta viene en camino. |
 | Tono que baja | Dejó de escuchar; no se envió nada. |
 
@@ -125,8 +134,8 @@ Ahora mira algo y di *«¿Qué estoy viendo?»*.
 - Puedes bloquear el iPhone y guardarlo en la bolsa.
 - «Hey Meta» sigue yendo a Meta AI.
 - En la Mac, Claude te sigue pidiendo permiso en la terminal antes de hacer cualquier cosa que no sea contestar.
-- **Para grabar un video:** Settings → **Filming mode** deja la cámara prendida y envía después de un segundo de silencio.
-- **Más rápido:** `./start.sh --model sonnet` usa Sonnet, que contesta más rápido que Opus.
+- **Para grabar un video:** pon la Cámara en «Siempre» y, si quieres, baja la pausa en Settings → Pause Threshold.
+- **Modelo:** `./start.sh` usa Sonnet con esfuerzo medio, que contesta rápido. Para otro: `./start.sh --model opus --effort high` (o las variables `VC_MODEL` y `VC_EFFORT`).
 
 ## Apple ID gratis o de paga
 
@@ -162,7 +171,7 @@ xcrun devicectl device copy from --device <id> --domain-type appDataContainer --
 
 ## Seguridad
 
-- El servidor del channel escucha en tu red local para que el iPhone lo alcance. Todo, menos `/health` y `/local-ip`, pide el token, que se guarda en `~/.claude/channels/visionclaude/.channel-token` (solo tu usuario puede leerlo).
+- El servidor del channel escucha en tu red local para que el iPhone lo alcance. Todo, menos `/health` y `/local-ip`, pide el token, que se guarda en `~/.claude/channels/visionclaude/.channel-token` (solo tu usuario puede leerlo). El token y el QR de configuración del dashboard (`/token`, `/setup-qr.svg`) solo se entregan a la propia Mac.
 - `start.sh` corre con las confirmaciones de permisos normales. No uses `bypassPermissions`: cualquiera con tu token, o que hable cerca de tus lentes, podría hacer cosas en tu Mac sin preguntarte.
 - No abras el puerto 18790 a internet con redirección de puertos; la conexión no va cifrada.
 
